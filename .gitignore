@@ -1,0 +1,11 @@
+.venv/
+.venv311/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+.paradox/
+node_modules/
+dist/
+.env
+*.egg-info/
+.DS_Store
