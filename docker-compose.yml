@@ -1,0 +1,25 @@
+services:
+  mongo:
+    image: mongo:8.0.17
+    ports:
+      - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok ? 0 : 2)"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - mongo-data:/data/db
+  app:
+    build: .
+    environment:
+      PARADOX_MONGO_URI: mongodb://mongo:27017
+      PARADOX_DATABASE: paradoxdb
+      PARADOX_ENGINE: z3
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+volumes:
+  mongo-data:

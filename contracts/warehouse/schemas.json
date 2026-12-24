@@ -1,0 +1,21 @@
+[
+  {
+    "schema_id": "warehouse/v1", "domain": "warehouse", "version": 1,
+    "semantic_contract_id": "warehouse/inventory@1",
+    "definition": {
+      "type": "object", "required": ["total"], "additionalProperties": false,
+      "properties": {"total": {"type": "integer", "minimum": 0}}
+    }
+  },
+  {
+    "schema_id": "warehouse/v2", "domain": "warehouse", "version": 2,
+    "semantic_contract_id": "warehouse/inventory@1",
+    "definition": {
+      "type": "object", "required": ["sellable", "damaged"], "additionalProperties": false,
+      "properties": {
+        "sellable": {"type": "integer", "minimum": 0},
+        "damaged": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+]

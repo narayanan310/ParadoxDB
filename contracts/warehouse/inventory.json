@@ -1,0 +1,37 @@
+{
+  "contract_id": "warehouse/inventory@1",
+  "domain": "warehouse",
+  "version": 1,
+  "initial": {"sellable": 8, "damaged": 2},
+  "derived": {"total": ["+", "sellable", "damaged"]},
+  "invariants": [[">=", "sellable", 0], [">=", "damaged", 0]],
+  "rules": [
+    {
+      "schema_version": 1, "operation": "remove",
+      "mapping": "Split a total decrement into one category. Zero means sellable and one means damaged.",
+      "payload": {"units": {"min": 1, "max": 1000000}},
+      "variables": {"category": [0, 1]},
+      "deltas": {
+        "sellable": ["if", ["==", "category", 0], ["-", 0, "units"], 0],
+        "damaged": ["if", ["==", "category", 1], ["-", 0, "units"], 0]
+      }
+    },
+    {
+      "schema_version": 2, "operation": "remove",
+      "mapping": "Apply the explicitly recorded category decrement.",
+      "payload": {"units": {"min": 1, "max": 1000000}, "category": {"values": [0, 1]}},
+      "variables": {},
+      "deltas": {
+        "sellable": ["if", ["==", "category", 0], ["-", 0, "units"], 0],
+        "damaged": ["if", ["==", "category", 1], ["-", 0, "units"], 0]
+      }
+    },
+    {
+      "schema_version": 2, "operation": "add",
+      "mapping": "Add modern category counts directly.",
+      "payload": {"sellable": {"min": 0, "max": 1000000}, "damaged": {"min": 0, "max": 1000000}},
+      "variables": {},
+      "deltas": {"sellable": "sellable", "damaged": "damaged"}
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "engine": "finite",
+  "repeats": 3,
+  "timeout_ms": 1000,
+  "cases": [
+    {
+      "events": 16,
+      "latent_variables": 0,
+      "compile_ms_median": 0.033542,
+      "certification_ms_median": 0.045208,
+      "statuses": [
+        "CERTIFIED_TRUE",
+        "CERTIFIED_TRUE",
+        "CERTIFIED_TRUE"
+      ],
+      "peak_python_bytes": 9381
+    },
+    {
+      "events": 64,
+      "latent_variables": 4,
+      "compile_ms_median": 0.120208,
+      "certification_ms_median": 1.223834,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 19389
+    },
+    {
+      "events": 256,
+      "latent_variables": 4,
+      "compile_ms_median": 0.446209,
+      "certification_ms_median": 4.302,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 50501
+    },
+    {
+      "events": 1024,
+      "latent_variables": 4,
+      "compile_ms_median": 1.729834,
+      "certification_ms_median": 16.604,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 189464
+    },
+    {
+      "events": 1024,
+      "latent_variables": 8,
+      "compile_ms_median": 1.7365,
+      "certification_ms_median": 47.090959,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 193000
+    },
+    {
+      "events": 1024,
+      "latent_variables": 12,
+      "compile_ms_median": 1.765459,
+      "certification_ms_median": 169.936833,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 196506
+    },
+    {
+      "events": 1024,
+      "latent_variables": 16,
+      "compile_ms_median": 1.800333,
+      "certification_ms_median": 0.001334,
+      "statuses": [
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "peak_python_bytes": 199630
+    }
+  ]
+}

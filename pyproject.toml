@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paradoxdb"
+version = "0.1.0"
+description = "Decision-aware semantic reconciliation for evolving NoSQL systems"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.133.1",
+  "pydantic==2.13.5",
+  "uvicorn==0.53.0",
+  "jsonschema==4.26.0",
+]
+
+[project.optional-dependencies]
+research = ["pymongo==4.16.0", "z3-solver==4.15.4.0"]
+test = ["httpx==0.28.1", "pytest==9.0.2", "hypothesis==6.151.10"]
+plots = ["matplotlib==3.10.8"]
+
+[tool.setuptools.packages.find]
+include = ["backend*", "benchmarks*", "contracts*"]
+
+[tool.setuptools.package-data]
+contracts = ["warehouse/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
