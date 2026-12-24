@@ -6,86 +6,86 @@
     {
       "events": 16,
       "latent_variables": 0,
-      "compile_ms_median": 0.033542,
-      "certification_ms_median": 0.045208,
+      "compile_ms_median": 0.039334,
+      "certification_ms_median": 0.046542,
       "statuses": [
         "CERTIFIED_TRUE",
         "CERTIFIED_TRUE",
         "CERTIFIED_TRUE"
       ],
-      "peak_python_bytes": 9381
+      "peak_python_bytes": 9261
     },
     {
       "events": 64,
       "latent_variables": 4,
-      "compile_ms_median": 0.120208,
-      "certification_ms_median": 1.223834,
+      "compile_ms_median": 0.130791,
+      "certification_ms_median": 1.231875,
       "statuses": [
         "AMBIGUOUS",
         "AMBIGUOUS",
         "AMBIGUOUS"
       ],
-      "peak_python_bytes": 19389
+      "peak_python_bytes": 19269
     },
     {
       "events": 256,
       "latent_variables": 4,
-      "compile_ms_median": 0.446209,
-      "certification_ms_median": 4.302,
+      "compile_ms_median": 0.486791,
+      "certification_ms_median": 4.328917,
       "statuses": [
         "AMBIGUOUS",
         "AMBIGUOUS",
         "AMBIGUOUS"
       ],
-      "peak_python_bytes": 50501
+      "peak_python_bytes": 55496
     },
     {
       "events": 1024,
       "latent_variables": 4,
-      "compile_ms_median": 1.729834,
-      "certification_ms_median": 16.604,
+      "compile_ms_median": 1.865459,
+      "certification_ms_median": 16.765083,
       "statuses": [
         "AMBIGUOUS",
         "AMBIGUOUS",
         "AMBIGUOUS"
       ],
-      "peak_python_bytes": 189464
+      "peak_python_bytes": 222408
     },
     {
       "events": 1024,
       "latent_variables": 8,
-      "compile_ms_median": 1.7365,
-      "certification_ms_median": 47.090959,
+      "compile_ms_median": 1.929708,
+      "certification_ms_median": 47.647334,
       "statuses": [
         "AMBIGUOUS",
         "AMBIGUOUS",
         "AMBIGUOUS"
       ],
-      "peak_python_bytes": 193000
+      "peak_python_bytes": 225944
     },
     {
       "events": 1024,
       "latent_variables": 12,
-      "compile_ms_median": 1.765459,
-      "certification_ms_median": 169.936833,
+      "compile_ms_median": 1.9345,
+      "certification_ms_median": 172.053667,
       "statuses": [
         "AMBIGUOUS",
         "AMBIGUOUS",
         "AMBIGUOUS"
       ],
-      "peak_python_bytes": 196506
+      "peak_python_bytes": 229450
     },
     {
       "events": 1024,
       "latent_variables": 16,
-      "compile_ms_median": 1.800333,
-      "certification_ms_median": 0.001334,
+      "compile_ms_median": 1.941375,
+      "certification_ms_median": 0.001209,
       "statuses": [
         "UNKNOWN",
         "UNKNOWN",
         "UNKNOWN"
       ],
-      "peak_python_bytes": 199630
+      "peak_python_bytes": 232574
     }
   ]
 }

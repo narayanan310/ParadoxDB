@@ -3,7 +3,7 @@
 import json
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -46,6 +46,7 @@ class Append(Input):
     payload: dict[str, int]
     contract_id: str
     parents: list[str] = Field(default_factory=list)
+    request_id: str | None = None
 
 
 class Snapshot(Input):
@@ -76,9 +77,10 @@ class Replay(Input):
 class Plan(Input):
     snapshot_id: str
     expressions: list[JsonValue] = Field(min_length=1, max_length=64)
-    algorithm: Literal["exact", "greedy", "symbolic", "blind"] = "exact"
+    algorithm: Literal["exact", "exact_partial", "greedy", "symbolic", "blind"] = "exact"
     budget: int | None = Field(default=None, ge=0)
     timeout_ms: int = Field(default=2000, ge=1, le=30000)
+    weights: list[Annotated[int, Field(gt=0, le=1_000_000)]] | None = Field(default=None, max_length=64)
 
 
 class EvidenceMetadata(Input):
@@ -103,19 +105,26 @@ class Acquire(Input):
     snapshot_id: str
     selected: list[str] = Field(max_length=512)
     revision_id: str | None = None
+    timeout_ms: int = Field(default=2000, ge=1, le=30000)
 
 
 class Scenario(Input):
     availability: bool = True
     category: Literal[0, 1] = 1
-    fault: Literal["partial", "stale", "corrupt", "conflict", "unavailable"] | None = None
+    fault: Literal["partial", "stale", "corrupt", "invalid_domain", "malformed", "conflict", "unavailable"] | None = None
     expanded: bool = False
 
 
 def create_app(coordinator=None):
     if coordinator is None:
-        public, private = connect()
-        coordinator = Coordinator(public, RemoteEvidence(private), os.getenv("PARADOX_ENGINE", "auto"))
+        remote_url = os.getenv("PARADOX_REMOTE_URL")
+        public, private = connect(include_private=not remote_url)
+        if remote_url:
+            from .remote_http import HttpRemoteEvidence
+            gateway = HttpRemoteEvidence(remote_url, timeout_s=float(os.getenv("PARADOX_REMOTE_TIMEOUT_S", "2.0")))
+        else:
+            gateway = RemoteEvidence(private)
+        coordinator = Coordinator(public, gateway, os.getenv("PARADOX_ENGINE", "auto"))
     app = FastAPI(title="ParadoxDB", version="0.1.0")
     app.state.coordinator = coordinator
     c = coordinator
@@ -143,11 +152,13 @@ def create_app(coordinator=None):
 
     @app.get("/schemas")
     def schemas():
-        return c.store.list("schema_versions")
+        with c.lock:
+            return c.store.list("schema_versions")
 
     @app.get("/contracts")
     def contracts():
-        return c.store.list("semantic_contracts")
+        with c.lock:
+            return c.store.list("semantic_contracts")
 
     @app.post("/contracts")
     def add_contract(body: dict):
@@ -161,7 +172,8 @@ def create_app(coordinator=None):
 
     @app.get("/replicas")
     def replicas(scenario: str):
-        return c.store.list("replicas", scenario=scenario)
+        with c.lock:
+            return c.store.list("replicas", scenario=scenario)
 
     @app.post("/replicas/{replica_id}/disconnect")
     def disconnect(replica_id: str):
@@ -176,7 +188,7 @@ def create_app(coordinator=None):
     @app.post("/replicas/{replica_id}/operations")
     def append(replica_id: str, body: Append):
         with c.lock:
-            return c.append(replica_id, body.entity_id, body.operation, body.payload, body.contract_id, body.parents)
+            return c.append(replica_id, **body.model_dump())
 
     @app.post("/events")
     def ingest(body: Event):
@@ -216,28 +228,30 @@ def create_app(coordinator=None):
     @app.post("/decisions/certify")
     @app.post("/decisions/recertify")
     def certify(body: Decision):
-        with c.lock:
-            return c.certify(**body.model_dump())
+        return c.certify(**body.model_dump(), _external_lock=True)
 
     @app.get("/decisions/{decision_id}")
     def history(decision_id: str):
-        records = c.history(decision_id)
-        if not records:
-            raise Missing(f"Unknown decision: {decision_id}")
-        return records
+        with c.lock:
+            records = c.history(decision_id)
+            if not records:
+                raise Missing(f"Unknown decision: {decision_id}")
+            return records
 
     @app.get("/provenance/{decision_id}")
     def provenance(decision_id: str):
-        records = c.history(decision_id)
-        if not records:
-            raise Missing(f"Unknown decision: {decision_id}")
-        return {"history": records,
-                "dependencies": c.store.list("decision_dependencies", decision_id=decision_id)}
+        with c.lock:
+            records = c.history(decision_id)
+            if not records:
+                raise Missing(f"Unknown decision: {decision_id}")
+            return {"history": records,
+                    "dependencies": c.store.list("decision_dependencies", decision_id=decision_id)}
 
     @app.get("/evidence/catalog")
     def catalog(snapshot_id: str):
-        c.require("snapshots", snapshot_id)
-        return [item | {"available": c.available(item)} for item in c.catalog(snapshot_id).values()]
+        with c.lock:
+            c.require("snapshots", snapshot_id)
+            return [item | {"available": c.available(item)} for item in c.catalog(snapshot_id).values()]
 
     @app.post("/evidence/catalog")
     def register_evidence(body: EvidenceRegistration):
@@ -246,13 +260,11 @@ def create_app(coordinator=None):
 
     @app.post("/evidence/plan")
     def plan(body: Plan):
-        with c.lock:
-            return c.plan(**body.model_dump())
+        return c.plan(**body.model_dump(), _external_lock=True)
 
     @app.post("/evidence/acquire")
     def acquire(body: Acquire):
-        with c.lock:
-            return c.acquire(**body.model_dump())
+        return c.acquire(**body.model_dump())
 
     @app.post("/replay")
     def replay(body: Replay):
@@ -266,15 +278,16 @@ def create_app(coordinator=None):
 
     @app.get("/metrics")
     def metrics(scenario: str, snapshot_id: str):
-        snap = c.require("snapshots", snapshot_id)
-        if snap["scenario"] != scenario:
-            raise Invalid("Metric snapshot belongs to another scenario")
         with c.lock:
+            snap = c.require("snapshots", snapshot_id)
+            if snap["scenario"] != scenario:
+                raise Invalid("Metric snapshot belongs to another scenario")
             replicas = c.store.list("replicas", scenario=scenario)
             records, ready = c.graph(scenario)
             logs = c.store.list("acquisition_logs", snapshot_id=snapshot_id)
             latest = {}
-            for record in sorted(c.store.list("decisions", snapshot_id=snapshot_id), key=lambda row: row["created_at"]):
+            for record in sorted(c.store.list("decisions", snapshot_id=snapshot_id),
+                                 key=lambda row: (row["created_at"], row.get("result_id", ""))):
                 latest[record["decision_id"]] = record["status"]
             return {
                 "replicas_online": sum(replica["online"] for replica in replicas),
@@ -285,8 +298,15 @@ def create_app(coordinator=None):
 
     @app.get("/benchmarks")
     def benchmarks():
-        path = Path(__file__).resolve().parent.parent / "results" / "processed" / "summary.json"
-        return json.loads(path.read_text()) if path.exists() else {"runs": 0, "methods": []}
+        configured = os.getenv("PARADOX_RESULTS_DIR")
+        base = Path(configured) if configured else Path(__file__).resolve().parent.parent / "results"
+        path = base / "processed" / "summary.json"
+        if not path.exists():
+            return {"runs": 0, "methods": []}
+        try:
+            return json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError) as error:
+            raise Invalid(f"Invalid benchmark summary file: {error}") from error
 
     frontend = Path(__file__).resolve().parent.parent / "frontend" / "dist"
     if frontend.is_dir():

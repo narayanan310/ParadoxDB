@@ -25,7 +25,11 @@ def run(coordinator):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--in-memory", action="store_true")
+    parser.add_argument("--seed-only", action="store_true",
+                        help="Provision the public snapshot and private evidence without acquiring it")
     parser.add_argument("--engine", choices=["auto", "finite", "z3"], default="auto")
     args = parser.parse_args()
     public, private = (Memory(), Memory()) if args.in_memory else connect()
-    print(json.dumps(run(Coordinator(public, RemoteEvidence(private), args.engine)), indent=2))
+    coordinator = Coordinator(public, RemoteEvidence(private), args.engine)
+    result = coordinator.seed() if args.seed_only else run(coordinator)
+    print(json.dumps(result, indent=2))

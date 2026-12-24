@@ -90,6 +90,6 @@ th{color:var(--muted)}
 .constraint-box summary{cursor:pointer}
 .constraint-box pre{max-height:260px;overflow:auto}
 .benchmark-bars{max-width:620px;padding:2px 0 9px}
-.benchmark-bar{display:grid;grid-template-columns:62px minmax(90px,1fr) 58px;align-items:center;gap:11px;margin:9px 0;font-size:.8rem}
+.benchmark-bar{display:grid;grid-template-columns:126px minmax(90px,1fr) 58px;align-items:center;gap:11px;margin:9px 0;font-size:.8rem}
 .benchmark-bar meter{width:100%;height:14px;accent-color:#507c65}
 .benchmark-bar strong{text-align:right;font-variant-numeric:tabular-nums}

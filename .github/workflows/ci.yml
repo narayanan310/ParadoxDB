@@ -1,0 +1,54 @@
+name: ParadoxDB CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0.17
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 2)'"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      PARADOX_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+      PARADOX_ENGINE: z3
+      PARADOX_REQUIRE_INTEGRATIONS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -e '.[research,test,plots]'
+      - name: Verify mandatory stack imports
+        run: python -c "import pymongo, z3, hypothesis, matplotlib, pytest; print('Mandatory stack OK')"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies and build dashboard
+        run: |
+          npm --prefix frontend ci --no-audit --no-fund
+          npm --prefix frontend run build
+      - name: Run full test suite
+        run: python -m pytest -v -rs
+      - name: Run warehouse demo with Z3 and MongoDB
+        env:
+          PARADOX_MONGO_URI: mongodb://127.0.0.1:27017
+          PARADOX_DATABASE: paradoxdb_ci
+        run: python -m backend.demo --engine z3
+      - name: Validate Docker Compose configuration
+        run: docker compose config -q
+      - name: Smoke-test benchmark, scaling, and plotting
+        run: |
+          python -m benchmarks.run --engine z3 --suite mixed-balanced --start-seed 800 --seeds 6 --output /tmp/paradox-ci-mixed
+          python -m benchmarks.scale --engine z3 --repeats 1 --output /tmp/paradox-ci-scale
+          python -m benchmarks.plot --output /tmp/paradox-ci-mixed

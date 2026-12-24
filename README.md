@@ -4,6 +4,11 @@
 
 ParadoxDB is a local research middleware for versioned NoSQL events. It preserves multiple legal meanings of a lossy update, certifies decisions that agree across those meanings, and selects remote evidence for decisions whose answers can change.
 
+The current [corrective audit](ParadoxDB_Corrective_Audit.md) records the verified fixes,
+remaining integration gates, and the follow-up benchmark. The adaptive policies
+are evaluated by the benchmark harness. The API and dashboard expose the fixed
+planners.
+
 ## Run the MongoDB and Z3 stack
 
 From the project directory, with Docker Desktop running:
@@ -52,11 +57,24 @@ A terminal demo prints the exact results, evidence plan and replay:
 ## Reproduce the evaluation
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python -m benchmarks.run --engine finite --seeds 24
-.venv/bin/python -m benchmarks.plot
+.venv/bin/python -m pytest -v -rs
+.venv/bin/python -m benchmarks.run --engine z3 --suite mixed --start-seed 500 --seeds 36 --output results-mixed-z3
+.venv/bin/python -m benchmarks.symbolic_stress --output results-symbolic-stress
+.venv/bin/python -m benchmarks.run --engine z3 --suite warehouse --seeds 24 --output results-z3
+.venv/bin/python -m benchmarks.run --engine z3 --suite joint --seeds 24 --output results-z3-joint
+.venv/bin/python -m benchmarks.run --engine z3 --suite stress --seeds 24 --output results-z3-stress
+.venv/bin/python -m benchmarks.plot --output results-mixed-z3
 ```
 
-With a running MongoDB and the research dependencies installed, set `PARADOX_TEST_MONGO_URI=mongodb://127.0.0.1:27017` to enable the integration test. Run `PARADOX_ENGINE=z3 ./scripts/reproduce.sh --seeds 24` for Z3 experiments. Set `PARADOX_RESULTS_DIR` to keep a separate run. The Benchmarks page reads `results/processed/summary.json`.
+With a running MongoDB and the research dependencies installed, set `PARADOX_TEST_MONGO_URI=mongodb://127.0.0.1:27017` to enable the integration test. See [HTTP evidence mode](docs/api.md#http-evidence-mode) for a separately provisioned source and runtime configuration. Set `PARADOX_RESULTS_DIR` to inspect a separate run on the Benchmarks page (e.g., `results-mixed-z3`).
 
-See the [project status](PROJECT_STATUS.md), [architecture](docs/architecture.md), [formal model](docs/formal_model.md), [algorithms](docs/algorithms.md), [API](docs/api.md), and [evaluation](docs/evaluation.md).
+See the [project status](PROJECT_STATUS.md), [demo guide](DEMO_GUIDE.md), [final technical audit](FINAL_TECHNICAL_AUDIT.md), [final scientific verdict](FINAL_SCIENTIFIC_VERDICT.md), [architecture](docs/architecture.md), [formal model](docs/formal_model.md), [algorithms](docs/algorithms.md), [API](docs/api.md), and [evaluation](docs/evaluation.md).
+
+
+The follow-up evaluation uses disjoint seeds and crosses history size with each
+synthetic profile. Results are written separately from the historical runs.
+
+```sh
+.venv/bin/python -m benchmarks.run --engine z3 --suite mixed-balanced --start-seed 800 --seeds 36 --output results-mixed-balanced-z3
+.venv/bin/python -m benchmarks.plot --output results-mixed-balanced-z3
+```

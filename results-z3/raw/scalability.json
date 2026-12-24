@@ -1,0 +1,91 @@
+{
+  "engine": "z3",
+  "repeats": 3,
+  "timeout_ms": 1000,
+  "cases": [
+    {
+      "events": 16,
+      "latent_variables": 0,
+      "compile_ms_median": 0.04,
+      "certification_ms_median": 1.031166,
+      "statuses": [
+        "CERTIFIED_TRUE",
+        "CERTIFIED_TRUE",
+        "CERTIFIED_TRUE"
+      ],
+      "peak_python_bytes": 11941
+    },
+    {
+      "events": 64,
+      "latent_variables": 4,
+      "compile_ms_median": 0.13875,
+      "certification_ms_median": 4.458084,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 22677
+    },
+    {
+      "events": 256,
+      "latent_variables": 4,
+      "compile_ms_median": 0.482334,
+      "certification_ms_median": 9.349625,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 55496
+    },
+    {
+      "events": 1024,
+      "latent_variables": 4,
+      "compile_ms_median": 1.9015,
+      "certification_ms_median": 30.227042,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 222408
+    },
+    {
+      "events": 1024,
+      "latent_variables": 8,
+      "compile_ms_median": 1.914375,
+      "certification_ms_median": 31.626792,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 225944
+    },
+    {
+      "events": 1024,
+      "latent_variables": 12,
+      "compile_ms_median": 1.900625,
+      "certification_ms_median": 32.53525,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 229450
+    },
+    {
+      "events": 1024,
+      "latent_variables": 16,
+      "compile_ms_median": 1.918958,
+      "certification_ms_median": 34.086542,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 232574
+    }
+  ]
+}

@@ -29,10 +29,11 @@ class Memory:
 
     def list(self, collection, **fields):
         return [copy.deepcopy(record) for record in self.records[collection].values()
-                if all(record.get(field) == value for field, value in fields.items())]
+                if all(record.get(field) == value and type(record.get(field)) is type(value)
+                       for field, value in fields.items())]
 
-    def children(self, event_id):
-        return [record for record in self.list("events") if event_id in record["parent_event_ids"]]
+    def children(self, event_id, collection="events"):
+        return [record for record in self.list(collection) if event_id in record["parent_event_ids"]]
 
     def save(self, collection, key, record):
         self.records[collection][key] = copy.deepcopy(record)
@@ -41,7 +42,7 @@ class Memory:
         old = self.get(collection, key)
         if old is None:
             self.save(collection, key, record)
-        elif old != record:
+        elif encoded(old) != encoded(record):
             raise Invalid(f"Conflicting {collection} identifier: {key}")
 
 
@@ -51,35 +52,53 @@ class SQLite(Memory):
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with closing(sqlite3.connect(self.path)) as db, db:
+        with closing(self._connect()) as db, db:
+            db.execute("PRAGMA journal_mode=WAL")
             db.execute("CREATE TABLE IF NOT EXISTS records (bucket TEXT, key TEXT, body TEXT,"
                        " PRIMARY KEY(bucket, key))")
 
+    def _connect(self):
+        db = sqlite3.connect(self.path, timeout=5.0)
+        db.execute("PRAGMA busy_timeout=5000")
+        return db
+
     def get(self, collection, key):
-        with closing(sqlite3.connect(self.path)) as db:
+        with closing(self._connect()) as db:
             row = db.execute("SELECT body FROM records WHERE bucket=? AND key=?",
                              (collection, key)).fetchone()
         return json.loads(row[0]) if row else None
 
     def list(self, collection, **fields):
-        with closing(sqlite3.connect(self.path)) as db:
+        with closing(self._connect()) as db:
             rows = db.execute("SELECT body FROM records WHERE bucket=?", (collection,)).fetchall()
         records = [json.loads(body) for body, in rows]
         return [record for record in records
-                if all(record.get(field) == value for field, value in fields.items())]
+                if all(record.get(field) == value and type(record.get(field)) is type(value)
+                       for field, value in fields.items())]
+
+    def children(self, event_id, collection="events"):
+        # JSON string literals for valid IDs contain no escape sequences, so instr is a sound prefilter.
+        needle = json.dumps(event_id)
+        with closing(self._connect()) as db:
+            rows = db.execute("SELECT body FROM records WHERE bucket=? AND instr(body, ?) > 0",
+                              (collection, needle)).fetchall()
+        return [record for record in (json.loads(body) for body, in rows)
+                if event_id in record["parent_event_ids"]]
 
     def save(self, collection, key, record):
-        with closing(sqlite3.connect(self.path)) as db, db:
-            db.execute("INSERT OR REPLACE INTO records VALUES (?,?,?)", (collection, key, encoded(record)))
+        payload = encoded(record).decode("utf-8")
+        with closing(self._connect()) as db, db:
+            db.execute("INSERT OR REPLACE INTO records VALUES (?,?,?)", (collection, key, payload))
 
     def insert(self, collection, key, record):
-        with closing(sqlite3.connect(self.path)) as db, db:
+        payload = encoded(record).decode("utf-8")
+        with closing(self._connect()) as db, db:
             cursor = db.execute("INSERT OR IGNORE INTO records VALUES (?,?,?)",
-                                (collection, key, encoded(record)))
+                                (collection, key, payload))
             if cursor.rowcount == 0:
                 previous = db.execute("SELECT body FROM records WHERE bucket=? AND key=?",
                                       (collection, key)).fetchone()
-                if json.loads(previous[0]) != record:
+                if previous is None or encoded(json.loads(previous[0])) != encoded(record):
                     raise Invalid(f"Conflicting {collection} identifier: {key}")
 
 
@@ -96,6 +115,10 @@ class Mongo(Memory):
                                     unique=True)
         self.db.events.create_index("scenario")
         self.db.events.create_index("parent_event_ids")
+        self.db.replicas.create_index("scenario")
+        self.db.edge_log.create_index([("replica_id", ASCENDING), ("local_sequence", ASCENDING)])
+        self.db.edge_log.create_index("scenario")
+        self.db.edge_log.create_index("parent_event_ids")
         self.db.snapshots.create_index("scenario")
         self.db.evidence_catalog.create_index("snapshot_id")
         self.db.acquisition_logs.create_index("snapshot_id")
@@ -117,8 +140,8 @@ class Mongo(Memory):
     def list(self, collection, **fields):
         return [self.without_key(record) for record in self.db[collection].find(fields)]
 
-    def children(self, event_id):
-        return self.list("events", parent_event_ids=event_id)
+    def children(self, event_id, collection="events"):
+        return self.list(collection, parent_event_ids=event_id)
 
     def save(self, collection, key, record):
         self.db[collection].replace_one({"_id": key}, record | {"_id": key}, upsert=True)
@@ -129,14 +152,17 @@ class Mongo(Memory):
         try:
             self.db[collection].insert_one(record | {"_id": key})
         except DuplicateKeyError as error:
-            if self.get(collection, key) != record:
+            existing = self.get(collection, key)
+            if existing is None or encoded(existing) != encoded(record):
                 raise Invalid(f"Conflicting identifier or replica sequence in {collection}: {key}") from error
 
 
-def connect():
+def connect(*, include_private=True):
     uri = os.getenv("PARADOX_MONGO_URI")
     if uri:
-        database = os.getenv("PARADOX_DATABASE", "paradoxdb")
-        return Mongo(uri, database), Mongo(uri, database + "_remote", remote=True)
+        database = os.getenv("PARADOX_DATABASE") or "paradoxdb"
+        public = Mongo(uri, database)
+        return public, Mongo(uri, database + "_remote", remote=True) if include_private else None
     directory = Path(os.getenv("PARADOX_DATA", ".paradox"))
-    return SQLite(directory / "coordinator.sqlite3"), SQLite(directory / "remote.sqlite3")
+    public = SQLite(directory / "coordinator.sqlite3")
+    return public, SQLite(directory / "remote.sqlite3") if include_private else None

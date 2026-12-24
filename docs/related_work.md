@@ -15,4 +15,10 @@
 | Green, Karvounarakis and Tannen, *Provenance Semirings*, 2007 | Tracks contributions to relational results through semiring annotations. | The implemented dependency index is a practical way to scope re-evaluation. It records conservative dependencies and does not introduce a new provenance algebra. [Paper](https://doi.org/10.1145/1265530.1265535) |
 | Arenas, Bertossi and Chomicki, *Consistent Query Answers in Inconsistent Databases*, 1999 | Evaluates answers over candidate repairs under integrity constraints. | ParadoxDB evaluates all valid meanings of the known history. An empty model is surfaced as inconsistency, and a faulting observation is quarantined. [Paper](https://doi.org/10.1145/303976.303983) |
 
-The closest overlap is the combination of decision-class determination and a precedence-constrained cover. The current evidence supports an engineering contribution. A publication-level algorithmic claim would require a differentiated result against dependency-aware adaptive methods and prior-informed baselines.
+The closest overlap is the combination of decision-class determination and a precedence-constrained cover. On the current synthetic suites (including the unbiased 36-seed `mixed` benchmark under native Z3), ParadoxDB supports a **B — Defensible empirical research contribution with qualified originality** *(provisional pending live MongoDB runtime verification)*: it shows consistent zero-error certification and statistically separated savings for `ces_adaptive_exact` over uniform-prior EC2 on coupled/mixed workloads, while falling short of publication-level novelty without real-world workloads and prior-informed adaptive baselines.
+
+
+The crossed mixed-profile follow-up tests a fixed set of synthetic regimes
+against a uniform-prior EC2-style comparator. The result supports an empirical
+claim about this integration of semantic snapshots, causal acquisition, and
+replay. Its scope remains the evaluated fixtures. See [evaluation](evaluation.md).

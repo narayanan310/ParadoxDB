@@ -21,8 +21,13 @@ def main():
     errors = [[max(0, row["mean_cost"] - row["cost_ci95"][0]) for row in rows],
               [max(0, row["cost_ci95"][1] - row["mean_cost"]) for row in rows]]
     figure, (coverage, cost) = plt.subplots(1, 2, figsize=(10, 5), layout="constrained")
-    figure.suptitle(f"ParadoxDB warehouse evaluation · {data['runs']} seeded fixtures · {data['engine']}")
-    coverage.barh(names, [100 * row["coverage"] for row in rows], color="#507c65")
+    suite = data.get("suite", "warehouse")
+    figure.suptitle(f"ParadoxDB {suite} evaluation · {data['runs']} seeded fixtures · {data['engine']}")
+    bars = coverage.barh(names, [100 * row["coverage"] for row in rows], color="#507c65")
+    for bar, row in zip(bars, rows):
+        if row["incorrect"]:
+            coverage.text(min(bar.get_width(), 98), bar.get_y() + bar.get_height() / 2,
+                          f" {row['incorrect']} wrong", va="center", ha="right", color="white", fontsize=8)
     coverage.set(xlabel="Decisions returned (%)", xlim=(0, 100), title="Decision coverage")
     coverage.invert_yaxis()
     cost.barh(names, means, xerr=errors, capsize=3, color="#355745")

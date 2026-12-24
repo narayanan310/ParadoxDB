@@ -1,5 +1,5 @@
 export type Status = 'CERTIFIED_TRUE' | 'CERTIFIED_FALSE' | 'AMBIGUOUS' | 'UNKNOWN' | 'INCONSISTENT' | 'UNSUPPORTED'
-export type Algorithm = 'exact' | 'greedy' | 'symbolic' | 'blind'
+export type Algorithm = 'exact' | 'exact_partial' | 'greedy' | 'symbolic' | 'blind'
 export type Expression = [string, string, number]
 export type Snapshot = {snapshot_id:string; scenario:string; event_ids:string[]; frontier:string[]; complete:boolean}
 export type Replica = {replica_id:string; schema_version:number; online:boolean}
@@ -25,7 +25,18 @@ export async function api<T>(path:string, body?:unknown):Promise<T> {
   const response=await fetch(path, body===undefined ? {} : {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
   })
-  const data=await response.json()
-  if(!response.ok) throw new Error(data.message || `Request failed (${response.status})`)
+  const text=await response.text()
+  let data:unknown=null
+  if(text) {
+    try { data=JSON.parse(text) } catch {
+      if(!response.ok) throw new Error(text.slice(0,200) || `Request failed (${response.status})`)
+      throw new Error(`Invalid JSON response (${response.status})`)
+    }
+  }
+  if(!response.ok) {
+    const message=data && typeof data==='object' && 'message' in data && typeof data.message==='string'
+      ? data.message : `Request failed (${response.status})`
+    throw new Error(message)
+  }
   return data as T
 }

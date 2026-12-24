@@ -4,16 +4,30 @@ Let `n` be the number of feasible evidence items, `w` the number of worlds, and 
 
 ## CES-Exact
 
-1. Evaluate decision and observation vectors over all assignments that satisfy the model.
-2. Build a bit mask for each observation over the `p` relevant pairs.
-3. Enumerate closed subsets and retain the cheapest subset whose masks cover all pairs.
-4. Break ties by subset size, then sorted evidence identifiers. Deliver the subset in prerequisite order.
+1. Compress worlds by `(decision vector, observation vector)` signature (preserving separating subsets and unresolvable pairs).
+2. Build a bit mask for each observation over the `p` relevant pairs and short-circuit immediately if the union cannot cover `target`.
+3. Drop non-prerequisite observations that separate zero target pairs, then run branch-and-bound DFS over causally closed subsets.
+4. Minimize `(cost, size, sorted_ids)` and deliver the subset in prerequisite order.
 
-Mask construction takes `O(w² + np)` observation comparisons after evaluation. Subset search is exponential in `n` in the worst case. Defaults bound explicit models to 1,024 assignments and 100,000 pairs, and exact search to 18 available items. The covering problem contains weighted set cover. Add one world for each universe element and one reference world, give element worlds one decision value and the reference world the opposite value, and map sets to Boolean membership observations. Each relevant pair then corresponds to a universe element.
+Mask construction takes `O(w + c² + nc')` where `c ≤ w` is the number of compressed signatures. Subset search is exponential in the pruned active count in the worst case. Defaults bound explicit models to 1,024 assignments and 100,000 pairs, and exact search to 18 active items. The covering problem contains weighted set cover (see [formal model](formal_model.md)), so exact selection is NP-hard.
+
+## CES-Exact-Partial (`exact_partial`)
+
+When full-vector resolution is infeasible or exceeds a budget, `exact` abstains entirely. `exact_partial` retains the same prerequisite closure and equivalent-world compression, tracks per-decision disagreement masks `target_k`, and minimizes:
+
+1. `-guaranteed_utility` (sum of positive integer weights over decisions `k` whose `target_k` is fully separated across all outcomes — no ground truth used),
+2. unique incremental closure cost subject to `budget`,
+3. subset size and sorted identifier tuple.
+
+Statuses distinguish `VERIFIED` (full vector resolved), `PARTIAL` (optimal subset resolves a strict subset of ambiguous decisions), `UNRESOLVABLE` (no feasible subset guarantees resolving any ambiguous decision), `INCONSISTENT`, and `UNKNOWN`.
 
 ## CES-Greedy
 
-Recompute each item's unmet dependency bundle. Select the bundle with the highest new pair coverage per incremental cost. Prefer useful zero-cost bundles. Remove covered pairs and repeat until coverage, resource bounds, availability or budget stops the procedure. The implementation only labels full coverage as verified. The heuristic does not provide an optimality guarantee.
+Recompute each item's unmet dependency bundle. Select the bundle with the highest new pair coverage per incremental cost. Prefer useful zero-cost bundles. Remove covered pairs, repeat until stopped, and apply fixpoint reverse-delete pruning to drop any non-prerequisite item subsumed by later selections while preserving achieved coverage. The implementation only labels full coverage as verified and provides no optimality guarantee.
+
+## CES-Adaptive and CES-Adaptive-Exact
+
+Both online policies replan after each acquired observation using `greedy` (`ces_adaptive`) or `exact_partial` (`ces_adaptive_exact`), select the single causally ready unacquired item inside the current joint plan with the highest pair-cut per cost (preferring zero-cost prerequisites), acquire it, refine the model, and stop immediately once all decisions are certified or no progress is possible. They preserve joint prerequisite awareness while exploiting early stopping when realized outcomes certify decisions before the full nonadaptive set is fetched.
 
 ## CES-Symbolic
 

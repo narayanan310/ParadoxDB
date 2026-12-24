@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api } from './api'
-import type { Acquisition, Algorithm, Benchmarks, Decision, Event, Expression, Metrics, Plan, Replay, Replica, Scenario, Snapshot, Status } from './api'
+import type { Acquisition, Algorithm, Benchmarks, Decision, Event, Expression, Item, Metrics, Plan, Replay, Replica, Scenario, Snapshot, Status } from './api'
 import './styles.css'
 
 const pages = [
@@ -13,7 +13,7 @@ const labels: Record<Status,string> = {
   CERTIFIED_TRUE:'Certified true', CERTIFIED_FALSE:'Certified false', AMBIGUOUS:'Ambiguous',
   INCONSISTENT:'Inconsistent', UNSUPPORTED:'Unsupported', UNKNOWN:'Unknown',
 }
-const algorithms: Algorithm[] = ['exact','greedy','symbolic','blind']
+const algorithms: Algorithm[] = ['exact','exact_partial','greedy','symbolic','blind']
 const descriptions: Record<Page,string> = {
   'Decision Lab':'Test which inventory decisions hold across every valid interpretation.',
   'Replica Simulator':'Queue operations offline, reconnect replicas and capture a causal snapshot.',
@@ -37,8 +37,10 @@ function App() {
   const [replicas,setReplicas] = useState<Replica[]>([])
   const [events,setEvents] = useState<Event[]>([])
   const [queue,setQueue] = useState<Event[]>([])
+  const [catalog,setCatalog] = useState<Item[]>([])
   const [bench,setBench] = useState<Benchmarks>()
   const [acquisition,setAcquisition] = useState<Acquisition>()
+  const [acquiredIds,setAcquiredIds] = useState<string[]>([])
   const [replay,setReplay] = useState<Replay>()
   const [trace,setTrace] = useState<{history:Decision[];dependencies:{token:string}[]}>()
   const [quantity,setQuantity] = useState(7)
@@ -81,11 +83,14 @@ function App() {
 
   async function refresh(context:Snapshot) {
     const query=`?scenario=${context.scenario}`
-    const [activity, nodes, ledger] = await Promise.all([
+    const [activity, nodes, ledger, evidence] = await Promise.all([
       api<Metrics>(`/metrics${query}&snapshot_id=${context.snapshot_id}`),
       api<Replica[]>(`/replicas${query}`), api<Event[]>(`/events${query}`),
+      api<Item[]>(`/evidence/catalog?snapshot_id=${context.snapshot_id}`),
     ])
-    setMetrics(activity);setReplicas(nodes);setEvents(ledger)
+    const delivered = new Set(ledger.map(event=>event.event_id))
+    setQueue(current=>current.filter(event=>!delivered.has(event.event_id)))
+    setMetrics(activity);setReplicas(nodes);setEvents(ledger);setCatalog(evidence)
   }
 
   async function seed(mode='none') {
@@ -93,7 +98,7 @@ function App() {
       availability:mode!=='offline', fault:['none','offline'].includes(mode)?null:mode,
     })
     setScenario(instance);setSnapshot(instance.snapshot);setAlgorithm('exact');setTrace(undefined)
-    setQueue([]);setReplay(undefined);setAcquisition(undefined);setPlans([]);setDecisions([]);setSymbolicModel(undefined)
+    setQueue([]);setCatalog([]);setReplay(undefined);setAcquisition(undefined);setAcquiredIds([]);setPlans([]);setDecisions([]);setSymbolicModel(undefined)
     setQuantity(7);setActiveQuantity(7)
     const results=await certify(instance.snapshot,[5,7,9])
     setDecisions(results)
@@ -129,6 +134,7 @@ function App() {
         snapshot_id:snapshot.snapshot_id, selected:plan.selected, revision_id:plan.evidence_revision,
       })
       setAcquisition(report);setSymbolicModel(undefined)
+      setAcquiredIds(current=>Array.from(new Set([...current,...report.accepted])))
       const result=await api<Replay>('/replay',{
         snapshot_id:snapshot.snapshot_id, previous_revision:report.previous_revision,
       })
@@ -145,7 +151,6 @@ function App() {
     if(!snapshot)return
     await doWork(async()=>{
       await api(`/replicas/${replica.replica_id}/${replica.online?'disconnect':'reconnect?reverse=true'}`,{})
-      if(!replica.online) setQueue(current=>current.filter(event=>!event.event_id.startsWith(replica.replica_id+':')))
       await refresh(snapshot)
       setPlans(await planFor(snapshot,decisions,[algorithm]))
     })
@@ -173,8 +178,9 @@ function App() {
         event_ids:events.map(event=>event.event_id),
         manifest_complete:!queue.length && events.every(event=>event.ingestion_status==='READY'),
       })
-      setSnapshot(next);setAcquisition(undefined);setReplay(undefined);setSymbolicModel(undefined)
-      const results=await certify(next,[5,7,9]);setDecisions(results)
+      setSnapshot(next);setAcquisition(undefined);setAcquiredIds([]);setReplay(undefined);setTrace(undefined);setSymbolicModel(undefined)
+      const amounts=decisions.length?decisions.map(item=>item.expression[2]):[5,7,9]
+      const results=await certify(next,amounts);setDecisions(results)
       setPlans(await planFor(next,results,[algorithm]))
       await refresh(next)
       setNotice(next.complete?'Captured a complete event manifest.':'Captured an incomplete event manifest.')
@@ -205,19 +211,19 @@ function App() {
 
   const evidence = <section className="panel evidence">
     <div className="panel-head"><div><h2>Evidence optimizer</h2><p>Acquire the observations that distinguish decision outcomes.</p></div>
-      <select aria-label="Optimization algorithm" value={algorithm} onChange={event=>void choose(event.target.value as Algorithm)}>
-        {algorithms.map(method=><option key={method} value={method}>{method==='blind'?'Dependency-blind':`CES-${method[0].toUpperCase()}${method.slice(1)}`}</option>)}
+      <select aria-label="Optimization algorithm" disabled={busy} value={algorithm} onChange={event=>void choose(event.target.value as Algorithm)}>
+        {algorithms.map(method=><option key={method} value={method}>{method==='blind'?'Dependency-blind':method==='exact_partial'?'CES-Exact (partial)':`CES-${method[0].toUpperCase()}${method.slice(1)}`}</option>)}
       </select></div>
     {plan&&<div className="plan-summary">
       <strong>{plan.status==='VERIFIED'?(plan.selected.length?'Verified acquisition plan':'Decision vector resolved'):plan.status}</strong>
       <span>{plan.cost} cost units · {plan.selected.length} records</span>
     </div>}
     {plan?.reason&&<p className="muted">{plan.reason}</p>}
-    {scenario?.snapshot.snapshot_id===snapshot?.snapshot_id&&scenario?.catalog.map(item=><div className="evidence-row" key={item.evidence_id}>
+    {catalog.map(item=><div className="evidence-row" key={item.evidence_id}>
       <span className={`node ${plan?.selected.includes(item.evidence_id)?'picked':''}`}>◇</span>
       <div><strong>{item.label}</strong><small>{item.dependencies.length?`Requires ${item.dependencies.join(', ')}`:'Independent observation'}</small></div>
       <span>{item.cost} units</span>
-      <span className={`tag ${plan?.selected.includes(item.evidence_id)?'picked':''}`}>{plan?.selected.includes(item.evidence_id)?'Selected':acquisition?.accepted.includes(item.evidence_id)?'Acquired':'—'}</span>
+      <span className={`tag ${plan?.selected.includes(item.evidence_id)?'picked':''}`}>{plan?.selected.includes(item.evidence_id)?'Selected':acquiredIds.includes(item.evidence_id)?'Acquired':item.available?'—':'Unavailable'}</span>
     </div>)}
     <button className="primary" disabled={busy||!plan?.selected.length} onClick={()=>void acquire()}>Acquire &amp; recertify <span>↗</span></button>
     {acquisition&&<div className="acquisition"><strong>{acquisition.status}</strong> · {acquisition.actual_bytes} bytes · {acquisition.simulated_ms.toFixed(1)} ms simulated
@@ -235,7 +241,9 @@ function App() {
       <header className="header"><div><div className="eyebrow">PARADOXDB / WAREHOUSE</div><h1>{page}</h1><p>{descriptions[page]}</p></div>
         <div className="header-actions"><label className="sr" htmlFor="fault">Scenario mode</label><select id="fault" value={fault} onChange={e=>setFault(e.target.value)}>
           <option value="none">Baseline scenario</option><option value="offline">Scanner offline</option><option value="partial">Interrupted transfer</option>
-          <option value="stale">Stale receipt</option><option value="conflict">Altered receipt</option>
+          <option value="stale">Stale receipt</option><option value="corrupt">Corrupted digest</option>
+          <option value="invalid_domain">Invalid domain</option><option value="malformed">Malformed payload</option>
+          <option value="conflict">Conflicting receipt (in-domain)</option>
         </select><button disabled={busy} onClick={()=>void doWork(()=>seed(fault))}>Reset demo</button></div>
       </header>
       {error&&<div role="alert" className="alert">{error}</div>}
@@ -296,7 +304,7 @@ function App() {
           </tbody></table></div>
         </section>
         <section className="panel"><h2>Selective replay</h2>{replay?<><p>{replay.reevaluated.length} of {replay.examined} decisions reevaluated.</p>
-          {replay.reevaluated.map(row=><div className="event" key={row.decision_id}>{labels[row.previous]} → {labels[row.current]}</div>)}</>:<p>Acquire evidence to see the revision history.</p>}
+          {replay.reevaluated.map(row=><div className="event" key={row.decision_id}><strong>{row.result.expression[2]} units</strong> · {labels[row.previous]} → {labels[row.current]}<small>{row.decision_id}</small></div>)}</>:<p>Acquire evidence to see the revision history.</p>}
           <h3>Decision provenance</h3><div className="button-list">{decisions.map(record=><button key={record.decision_id} disabled={busy}
             onClick={()=>void doWork(async()=>setTrace(await api(`/provenance/${record.decision_id}`)))}>{record.expression[2]} units</button>)}</div>
           {trace&&<div className="event">{trace.history.map((row,index)=><small key={index}>{row.snapshot_id.slice(0,8)} · {row.evidence_revision.slice(0,8)} · {labels[row.status]}</small>)}
@@ -305,7 +313,7 @@ function App() {
       {page==='Benchmarks'&&<section className="panel"><h2>Seeded evaluation</h2>
         {bench?.runs?<><p>{bench.runs} workload instances · {bench.engine} certification engine</p>
           <div className="benchmark-bars" aria-label="Acquisition cost by method">
-            <h3>Mean modeled cost</h3>{bench.methods.filter(row=>['eager','blind','ec2','greedy'].includes(row.name))
+            <h3>Mean modeled cost</h3>{bench.methods.filter(row=>['eager','blind','ec2','greedy','independent','exact','exact_partial','symbolic','ces_adaptive','ces_adaptive_exact'].includes(row.name))
               .map(row=><div className="benchmark-bar" key={row.name}><span>{row.name}</span>
                 <meter min={0} max={Math.max(1,...bench.methods.map(method=>method.mean_cost))} value={row.mean_cost}
                   aria-label={`${row.name} mean modeled cost`}/><strong>{row.mean_cost.toFixed(2)}</strong></div>)}

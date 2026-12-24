@@ -14,6 +14,11 @@ class Limit(RuntimeError):
     """A reasoning resource limit."""
 
 
+MAX_EXPRESSION_DEPTH = 64
+MAX_INTERNAL_DEPTH = 256
+MAX_INPUT_NODES = 2048
+MAX_INTERNAL_NODES = 262144
+
 OPS = {
     "+": (int, 2, int), "-": (int, 2, int), "*": (int, 2, int),
     "floor_div": (int, 2, int), "ceil_div": (int, 2, int),
@@ -23,77 +28,167 @@ OPS = {
 }
 
 
-def kind(expr, names):
-    if type(expr) in (bool, int):
-        return type(expr)
-    if isinstance(expr, str):
-        if expr not in names:
-            raise Invalid(f"Unknown variable: {expr}")
-        return names[expr]
-    if not isinstance(expr, list) or not expr or not isinstance(expr[0], str):
-        raise Invalid("Expected a literal, variable, or expression array")
-    op, *args = expr
-    types = [kind(arg, names) for arg in args]
-    if op == "if" and len(types) == 3 and types[0] is bool and types[1] is types[2]:
-        return types[1]
-    if op in ("==", "!=") and len(types) == 2 and types[0] is types[1]:
-        return bool
-    if op in OPS:
-        operand, count, result = OPS[op]
-        if types == [operand] * count:
-            if op in ("floor_div", "ceil_div") and (type(args[1]) is not int or args[1] <= 0):
-                raise Invalid("Division requires a positive integer literal divisor")
-            if op == "*" and all(type(arg) is not int for arg in args):
-                raise Invalid("Multiplication requires an integer literal operand")
-            return result
-    raise Invalid(f"Invalid operator or operand types: {op}")
+def _check_depth(expr, max_depth=MAX_EXPRESSION_DEPTH, max_nodes=MAX_INPUT_NODES):
+    stack = [(expr, 0)]
+    nodes = 0
+    while stack:
+        current, depth = stack.pop()
+        nodes += 1
+        if max_nodes is not None and nodes > max_nodes:
+            raise Invalid(f"Expression size exceeds limit ({max_nodes} nodes)")
+        if depth > max_depth:
+            raise Invalid(f"Expression nesting exceeds limit ({max_depth})")
+        if isinstance(current, list):
+            for arg in current[1:]:
+                stack.append((arg, depth + 1))
+
+
+def kind(expr, names, max_depth=MAX_INTERNAL_DEPTH):
+    """Iterative type checker supporting deep compiled ASTs without Python recursion limits."""
+    _check_depth(expr, max_depth=max_depth, max_nodes=MAX_INTERNAL_NODES)
+    work = [(expr, False)]
+    results = []
+    while work:
+        node, expanded = work.pop()
+        if not expanded:
+            if type(node) in (bool, int):
+                results.append(type(node))
+                continue
+            if isinstance(node, str):
+                if node not in names:
+                    raise Invalid(f"Unknown variable: {node}")
+                results.append(names[node])
+                continue
+            if not isinstance(node, list) or not node or not isinstance(node[0], str):
+                raise Invalid("Expected a literal, variable, or expression array")
+            work.append((node, True))
+            for arg in reversed(node[1:]):
+                work.append((arg, False))
+        else:
+            op, *args = node
+            arity = len(args)
+            types = results[len(results) - arity:] if arity else []
+            if arity:
+                del results[len(results) - arity:]
+            if op == "if" and len(types) == 3 and types[0] is bool and types[1] is types[2]:
+                results.append(types[1])
+            elif op in ("==", "!=") and len(types) == 2 and types[0] is types[1]:
+                results.append(bool)
+            elif op in OPS:
+                operand, count, result = OPS[op]
+                if types == [operand] * count:
+                    if op in ("floor_div", "ceil_div") and (type(args[1]) is not int or args[1] <= 0):
+                        raise Invalid("Division requires a positive integer literal divisor")
+                    if op == "*" and all(type(arg) is not int for arg in args):
+                        raise Invalid("Multiplication requires an integer literal operand")
+                    results.append(result)
+                else:
+                    raise Invalid(f"Invalid operator or operand types: {op}")
+            else:
+                raise Invalid(f"Invalid operator or operand types: {op}")
+    return results[0]
 
 
 def refs(expr):
-    if isinstance(expr, str):
-        return {expr}
-    if isinstance(expr, list):
-        return set().union(*(refs(arg) for arg in expr[1:]))
-    return set()
+    stack = [expr]
+    found = set()
+    while stack:
+        current = stack.pop()
+        if isinstance(current, str):
+            found.add(current)
+        elif isinstance(current, list):
+            stack.extend(current[1:])
+    return found
 
 
-def bind(expr, mapping):
-    if isinstance(expr, str):
-        return mapping.get(expr, expr)
-    if isinstance(expr, list):
-        return [expr[0], *(bind(arg, mapping) for arg in expr[1:])]
-    return expr
+def bind(expr, mapping, max_depth=MAX_INTERNAL_DEPTH):
+    """Iterative symbol substitution bounded by max_depth."""
+    _check_depth(expr, max_depth=max_depth, max_nodes=MAX_INTERNAL_NODES)
+    work = [(expr, False, 0)]
+    results = []
+    while work:
+        node, expanded, depth = work.pop()
+        if depth > max_depth:
+            raise Invalid(f"Expression nesting exceeds limit ({max_depth})")
+        if not expanded:
+            if isinstance(node, str):
+                results.append(mapping.get(node, node))
+            elif isinstance(node, list):
+                if not node or not isinstance(node[0], str):
+                    raise Invalid("Expected an operator at the start of the expression array")
+                work.append((node, True, depth))
+                for arg in reversed(node[1:]):
+                    work.append((arg, False, depth + 1))
+            else:
+                results.append(node)
+        else:
+            arity = len(node) - 1
+            items = results[len(results) - arity:] if arity else []
+            if arity:
+                del results[len(results) - arity:]
+            results.append([node[0], *items])
+    return results[0]
 
 
 def evaluate(expr, env, z3=None, context=None):
-    if isinstance(expr, str):
-        return env[expr]
-    if not isinstance(expr, list):
-        if z3:
-            return z3.BoolVal(expr, ctx=context) if type(expr) is bool else z3.IntVal(expr, ctx=context)
-        return expr
-    op, *args = expr
-    values = [evaluate(arg, env, z3, context) for arg in args]
-    a, *rest = values
-    if op == "not":
-        return z3.Not(a) if z3 else not a
-    if op == "if":
-        return z3.If(*values) if z3 else values[1] if a else values[2]
-    b = rest[0]
-    if op == "and":
-        return z3.And(a, b) if z3 else a and b
-    if op == "or":
-        return z3.Or(a, b) if z3 else a or b
-    if op == "floor_div":
-        return a / b if z3 and z3.is_expr(a) else a // b
-    if op == "ceil_div":
-        return -((-a) / b) if z3 and z3.is_expr(a) else -((-a) // b)
-    return {
-        "+": lambda: a + b, "-": lambda: a - b, "*": lambda: a * b,
-        "==": lambda: a == b, "!=": lambda: a != b,
-        ">=": lambda: a >= b, ">": lambda: a > b,
-        "<=": lambda: a <= b, "<": lambda: a < b,
-    }[op]()
+    """Iterative evaluator for Python and Z3 expressions."""
+    work = [(expr, False)]
+    results = []
+    while work:
+        node, expanded = work.pop()
+        if not expanded:
+            if isinstance(node, str):
+                results.append(env[node])
+            elif not isinstance(node, list):
+                if z3:
+                    results.append(z3.BoolVal(node, ctx=context) if type(node) is bool else z3.IntVal(node, ctx=context))
+                else:
+                    results.append(node)
+            else:
+                work.append((node, True))
+                for arg in reversed(node[1:]):
+                    work.append((arg, False))
+        else:
+            op = node[0]
+            arity = len(node) - 1
+            values = results[len(results) - arity:]
+            del results[len(results) - arity:]
+            a = values[0]
+            if op == "not":
+                results.append(z3.Not(a) if z3 else not a)
+            elif op == "if":
+                results.append(z3.If(*values) if z3 else (values[1] if a else values[2]))
+            else:
+                b = values[1]
+                if op == "and":
+                    results.append(z3.And(a, b) if z3 else (a and b))
+                elif op == "or":
+                    results.append(z3.Or(a, b) if z3 else (a or b))
+                elif op == "floor_div":
+                    results.append(a / b if z3 and z3.is_expr(a) else a // b)
+                elif op == "ceil_div":
+                    results.append(-((-a) / b) if z3 and z3.is_expr(a) else -((-a) // b))
+                elif op == "+":
+                    results.append(a + b)
+                elif op == "-":
+                    results.append(a - b)
+                elif op == "*":
+                    results.append(a * b)
+                elif op == "==":
+                    results.append(a == b)
+                elif op == "!=":
+                    results.append(a != b)
+                elif op == ">=":
+                    results.append(a >= b)
+                elif op == ">":
+                    results.append(a > b)
+                elif op == "<=":
+                    results.append(a <= b)
+                elif op == "<":
+                    results.append(a < b)
+                else:
+                    raise Invalid(f"Invalid operator: {op}")
+    return results[0]
 
 
 @dataclass
@@ -104,9 +199,14 @@ class Model:
     aliases: dict
 
     def expression(self, expr, expected=bool):
+        # Bound raw user-input depth and size separately from expanded compiled ASTs.
+        _check_depth(expr, max_depth=MAX_EXPRESSION_DEPTH, max_nodes=MAX_INPUT_NODES)
+        overlap = self.aliases.keys() & self.state.keys()
+        if overlap:
+            raise Invalid(f"Model name collision between variables and entity fields: {sorted(overlap)}")
         names = self.aliases | self.state
-        expanded = bind(expr, names)
-        if kind(expanded, dict.fromkeys(self.domains, int)) is not expected:
+        expanded = bind(expr, names, max_depth=MAX_INTERNAL_DEPTH)
+        if kind(expanded, dict.fromkeys(self.domains, int), max_depth=MAX_INTERNAL_DEPTH) is not expected:
             raise Invalid(f"Expression must return {expected.__name__}")
         return expanded
 
@@ -213,6 +313,30 @@ class Solver:
             "engine": self.name, "solver_calls": self.calls - original_calls,
             "solver_ms": (perf_counter_ns() - started) / 1e6,
         }
+
+    def check_observation_domains(self, model, observations):
+        """Prove every possible outcome is declared in the public catalog."""
+        if not observations:
+            return
+        if self.z3:
+            z3 = self.z3
+            context = z3.Context()
+            deadline = monotonic() + self.timeout / 1000
+            solver = z3.Solver(ctx=context)
+            terms = self.terms(model, "o", context)
+            self.constrain(solver, model, terms)
+            outside = []
+            for expression, values in observations:
+                result = evaluate(expression, terms, z3, context)
+                outside.append(z3.And(*(result != value for value in values)))
+            solver.add(z3.Or(*outside))
+            invalid = self.checked(solver, deadline)
+        else:
+            invalid = any(evaluate(expr, world) not in values
+                          for world in model.worlds(self.finite_limit, self.timeout)
+                          for expr, values in observations)
+        if invalid:
+            raise Invalid("Evidence outcome domain omits a possible observation")
 
     def conflicting_pair(self, model, decisions, observations, deadline=None):
         if not self.z3:

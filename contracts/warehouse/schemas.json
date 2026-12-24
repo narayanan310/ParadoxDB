@@ -5,6 +5,12 @@
     "definition": {
       "type": "object", "required": ["total"], "additionalProperties": false,
       "properties": {"total": {"type": "integer", "minimum": 0}}
+    },
+    "operations": {
+      "remove": {
+        "type": "object", "required": ["units"], "additionalProperties": false,
+        "properties": {"units": {"type": "integer", "minimum": 1, "maximum": 1000000}}
+      }
     }
   },
   {
@@ -15,6 +21,22 @@
       "properties": {
         "sellable": {"type": "integer", "minimum": 0},
         "damaged": {"type": "integer", "minimum": 0}
+      }
+    },
+    "operations": {
+      "remove": {
+        "type": "object", "required": ["units", "category"], "additionalProperties": false,
+        "properties": {
+          "units": {"type": "integer", "minimum": 1, "maximum": 1000000},
+          "category": {"type": "integer", "enum": [0, 1]}
+        }
+      },
+      "add": {
+        "type": "object", "required": ["sellable", "damaged"], "additionalProperties": false,
+        "properties": {
+          "sellable": {"type": "integer", "minimum": 0, "maximum": 1000000},
+          "damaged": {"type": "integer", "minimum": 0, "maximum": 1000000}
+        }
       }
     }
   }
