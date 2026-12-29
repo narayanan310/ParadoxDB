@@ -60,7 +60,7 @@ jobs:
         run: |
           python -m benchmarks.factorial --engine z3 --replicates 2 --output /tmp/paradox-ci-factorial
           python -m benchmarks.symbolic_stress --timeout-ms 3000 --output /tmp/paradox-ci-symbolic-stress
-          python -m benchmarks.storage_bench --scales 100,500 --repeats 2 --output /tmp/paradox-ci-storage
+          python -m benchmarks.storage_bench --scales 100 500 --repeats 2 --output /tmp/paradox-ci-storage
           python -m benchmarks.scale --engine z3 --repeats 1 --output /tmp/paradox-ci-scale
           python -m benchmarks.plot --output /tmp/paradox-ci-factorial
       - name: Verify Docker image build
