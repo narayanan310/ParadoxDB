@@ -1,0 +1,74 @@
+name: ParadoxDB CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0.17
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 2)'"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      PARADOX_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+      PARADOX_ENGINE: z3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -e '.[research,test,plots]'
+      - name: Verify mandatory stack imports
+        run: python -c "import pymongo, z3, hypothesis, matplotlib, pytest; print('Mandatory stack OK')"
+      - name: Run full test suite (zero skips allowed)
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          proc = subprocess.run([sys.executable, "-m", "pytest", "-v", "-rs"], capture_output=True, text=True)
+          print(proc.stdout)
+          print(proc.stderr, file=sys.stderr)
+          if proc.returncode != 0:
+              raise SystemExit(proc.returncode)
+          if " skipped" in proc.stdout:
+              raise SystemExit("Mandatory CI pytest suite must not skip any test")
+          PY
+      - name: Run warehouse demo with Z3 and MongoDB
+        env:
+          PARADOX_MONGO_URI: mongodb://127.0.0.1:27017
+          PARADOX_DATABASE: paradoxdb_ci
+        run: python -m backend.demo --engine z3
+      - name: Validate Docker Compose configuration
+        run: docker compose config -q
+      - name: Smoke-test factorial, symbolic stress, storage bench, scale, and plotting
+        run: |
+          python -m benchmarks.factorial --engine z3 --replicates 2 --output /tmp/paradox-ci-factorial
+          python -m benchmarks.symbolic_stress --timeout-ms 3000 --output /tmp/paradox-ci-symbolic-stress
+          python -m benchmarks.storage_bench --scales 100,500 --repeats 2 --output /tmp/paradox-ci-storage
+          python -m benchmarks.scale --engine z3 --repeats 1 --output /tmp/paradox-ci-scale
+          python -m benchmarks.plot --output /tmp/paradox-ci-factorial
+      - name: Verify Docker image build
+        run: docker build -t paradoxdb:ci .
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci --no-audit --no-fund
+      - name: Run frontend unit tests
+        run: npm --prefix frontend test
+      - name: Type-check and build dashboard
+        run: npm --prefix frontend run build

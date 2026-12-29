@@ -1,0 +1,140 @@
+{
+  "cover_cases": [
+    {
+      "num_vars": 4,
+      "catalog_items": 12,
+      "implicit_worlds": 16,
+      "symbolic_status": "VERIFIED",
+      "symbolic_optimal": true,
+      "symbolic_cost": 8,
+      "symbolic_selected_count": 4,
+      "symbolic_iterations": 15,
+      "symbolic_solver_calls": 33,
+      "symbolic_ms": 476.57,
+      "symbolic_peak_py_bytes": 5295764,
+      "exact_status": "VERIFIED",
+      "exact_cost": 8,
+      "exact_ms": 0.44,
+      "agrees": true
+    },
+    {
+      "num_vars": 6,
+      "catalog_items": 17,
+      "implicit_worlds": 64,
+      "symbolic_status": "VERIFIED",
+      "symbolic_optimal": true,
+      "symbolic_cost": 10,
+      "symbolic_selected_count": 5,
+      "symbolic_iterations": 28,
+      "symbolic_solver_calls": 59,
+      "symbolic_ms": 173.88,
+      "symbolic_peak_py_bytes": 61694,
+      "exact_status": "VERIFIED",
+      "exact_cost": 10,
+      "exact_ms": 4.58,
+      "agrees": true
+    },
+    {
+      "num_vars": 8,
+      "catalog_items": 22,
+      "implicit_worlds": 256,
+      "symbolic_status": "VERIFIED",
+      "symbolic_optimal": true,
+      "symbolic_cost": 12,
+      "symbolic_selected_count": 6,
+      "symbolic_iterations": 45,
+      "symbolic_solver_calls": 93,
+      "symbolic_ms": 339.44,
+      "symbolic_peak_py_bytes": 83886,
+      "exact_status": null,
+      "exact_cost": null,
+      "exact_ms": null,
+      "agrees": null
+    },
+    {
+      "num_vars": 10,
+      "catalog_items": 27,
+      "implicit_worlds": 1024,
+      "symbolic_status": "VERIFIED",
+      "symbolic_optimal": true,
+      "symbolic_cost": 14,
+      "symbolic_selected_count": 7,
+      "symbolic_iterations": 66,
+      "symbolic_solver_calls": 135,
+      "symbolic_ms": 578.72,
+      "symbolic_peak_py_bytes": 86272,
+      "exact_status": null,
+      "exact_cost": null,
+      "exact_ms": null,
+      "agrees": null
+    },
+    {
+      "num_vars": 12,
+      "catalog_items": 32,
+      "implicit_worlds": 4096,
+      "symbolic_status": "VERIFIED",
+      "symbolic_optimal": true,
+      "symbolic_cost": 16,
+      "symbolic_selected_count": 8,
+      "symbolic_iterations": 92,
+      "symbolic_solver_calls": 187,
+      "symbolic_ms": 965.99,
+      "symbolic_peak_py_bytes": 59868,
+      "exact_status": null,
+      "exact_cost": null,
+      "exact_ms": null,
+      "agrees": null
+    }
+  ],
+  "non_homogeneous_cert": [
+    {
+      "events": 4,
+      "latent_vars": 4,
+      "z3_status": "CERTIFIED_TRUE",
+      "z3_ms": 4.22,
+      "finite_status": "CERTIFIED_TRUE",
+      "finite_ms": 0.43,
+      "agrees": true
+    },
+    {
+      "events": 8,
+      "latent_vars": 8,
+      "z3_status": "CERTIFIED_TRUE",
+      "z3_ms": 3.51,
+      "finite_status": "CERTIFIED_TRUE",
+      "finite_ms": 11.82,
+      "agrees": true
+    },
+    {
+      "events": 12,
+      "latent_vars": 12,
+      "z3_status": "CERTIFIED_TRUE",
+      "z3_ms": 5.1,
+      "finite_status": null,
+      "finite_ms": null,
+      "agrees": null
+    },
+    {
+      "events": 16,
+      "latent_vars": 16,
+      "z3_status": "CERTIFIED_TRUE",
+      "z3_ms": 6.61,
+      "finite_status": null,
+      "finite_ms": null,
+      "agrees": null
+    },
+    {
+      "events": 24,
+      "latent_vars": 24,
+      "z3_status": "CERTIFIED_TRUE",
+      "z3_ms": 11.05,
+      "finite_status": null,
+      "finite_ms": null,
+      "agrees": null
+    }
+  ],
+  "contradiction_check": {
+    "status": "INCONSISTENT",
+    "solver_ms": 1.76
+  }
+}

@@ -1,0 +1,1127 @@
+{
+  "suite": "factorial",
+  "profiles": [
+    "joint-favored",
+    "break-even",
+    "independent-favored",
+    "competing-prereq",
+    "partial-missing",
+    "true-budget-capped",
+    "adaptive-early"
+  ],
+  "sizes": [
+    2,
+    4,
+    6
+  ],
+  "replicates_per_cell": 3,
+  "runs": 63,
+  "method_runs": 756,
+  "world_limit": 4096,
+  "engine": "z3",
+  "platform": "macOS-27.3.1-arm64-arm-64bit",
+  "python": "3.11.15",
+  "elapsed_ms": 18264.386375,
+  "methods": [
+    {
+      "name": "default",
+      "mean_cost": 0,
+      "stratified_cost_ci95": [
+        0.0,
+        0.0
+      ],
+      "mean_bytes": 0,
+      "per_decision_coverage": 1.0,
+      "per_instance_coverage": 1.0,
+      "incorrect": 67,
+      "replay_disagreements": 0,
+      "p50_ms": 0.297292,
+      "p95_ms": 0.4082827
+    },
+    {
+      "name": "eager",
+      "mean_cost": 25.555555555555557,
+      "stratified_cost_ci95": [
+        24.555555555555557,
+        26.492063492063494
+      ],
+      "mean_bytes": 1401.904761904762,
+      "per_decision_coverage": 0.9285714285714286,
+      "per_instance_coverage": 0.9285714285714286,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 19.3275,
+      "p95_ms": 33.677991899999995
+    },
+    {
+      "name": "defer",
+      "mean_cost": 0,
+      "stratified_cost_ci95": [
+        0.0,
+        0.0
+      ],
+      "mean_bytes": 0,
+      "per_decision_coverage": 0.0,
+      "per_instance_coverage": 0.0,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 6.030958,
+      "p95_ms": 7.4002327
+    },
+    {
+      "name": "blind",
+      "mean_cost": 8.396825396825397,
+      "stratified_cost_ci95": [
+        7.682539682539683,
+        9.11111111111111
+      ],
+      "mean_bytes": 652.5873015873016,
+      "per_decision_coverage": 0.8492063492063492,
+      "per_instance_coverage": 0.8492063492063492,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 12.842041,
+      "p95_ms": 25.153129200000002
+    },
+    {
+      "name": "independent",
+      "mean_cost": 7.777777777777778,
+      "stratified_cost_ci95": [
+        7.142857142857143,
+        8.380952380952381
+      ],
+      "mean_bytes": 531.968253968254,
+      "per_decision_coverage": 0.8571428571428571,
+      "per_instance_coverage": 0.8571428571428571,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 13.2395,
+      "p95_ms": 27.166999999999998
+    },
+    {
+      "name": "greedy",
+      "mean_cost": 8.142857142857142,
+      "stratified_cost_ci95": [
+        7.428571428571429,
+        8.841269841269842
+      ],
+      "mean_bytes": 622.0793650793651,
+      "per_decision_coverage": 0.8492063492063492,
+      "per_instance_coverage": 0.8492063492063492,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 12.83375,
+      "p95_ms": 25.2067628
+    },
+    {
+      "name": "ec2",
+      "mean_cost": 8.015873015873016,
+      "stratified_cost_ci95": [
+        7.365079365079365,
+        8.666666666666666
+      ],
+      "mean_bytes": 641.1904761904761,
+      "per_decision_coverage": 0.8492063492063492,
+      "per_instance_coverage": 0.8492063492063492,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 15.299916,
+      "p95_ms": 35.342667
+    },
+    {
+      "name": "exact",
+      "mean_cost": 6.174603174603175,
+      "stratified_cost_ci95": [
+        5.619047619047619,
+        6.714285714285714
+      ],
+      "mean_bytes": 392.63492063492066,
+      "per_decision_coverage": 0.7142857142857143,
+      "per_instance_coverage": 0.7142857142857143,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 10.840583,
+      "p95_ms": 21.9236
+    },
+    {
+      "name": "exact_partial",
+      "mean_cost": 7.222222222222222,
+      "stratified_cost_ci95": [
+        6.634920634920635,
+        7.761904761904762
+      ],
+      "mean_bytes": 463.3492063492063,
+      "per_decision_coverage": 0.8571428571428571,
+      "per_instance_coverage": 0.8571428571428571,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 12.234166,
+      "p95_ms": 23.0787339
+    },
+    {
+      "name": "ces_adaptive",
+      "mean_cost": 7.349206349206349,
+      "stratified_cost_ci95": [
+        6.761904761904762,
+        7.968253968253968
+      ],
+      "mean_bytes": 569.3968253968254,
+      "per_decision_coverage": 0.8492063492063492,
+      "per_instance_coverage": 0.8492063492063492,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 12.686708,
+      "p95_ms": 38.0638708
+    },
+    {
+      "name": "ces_adaptive_exact",
+      "mean_cost": 6.761904761904762,
+      "stratified_cost_ci95": [
+        6.301587301587301,
+        7.2063492063492065
+      ],
+      "mean_bytes": 433.63492063492066,
+      "per_decision_coverage": 0.8571428571428571,
+      "per_instance_coverage": 0.8571428571428571,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 12.698875,
+      "p95_ms": 30.203658399999995
+    },
+    {
+      "name": "symbolic",
+      "mean_cost": 6.174603174603175,
+      "stratified_cost_ci95": [
+        5.619047619047619,
+        6.714285714285714
+      ],
+      "mean_bytes": 392.63492063492066,
+      "per_decision_coverage": 0.7142857142857143,
+      "per_instance_coverage": 0.7142857142857143,
+      "incorrect": 0,
+      "replay_disagreements": 0,
+      "p50_ms": 20.29725,
+      "p95_ms": 51.610050300000005
+    }
+  ],
+  "matched_vs_ec2_holm": {
+    "eager": {
+      "runs": 54,
+      "mean_cost_diff": 16.074074074074073,
+      "stratified_diff_ci95": [
+        15.351388888888888,
+        16.74074074074074
+      ],
+      "wins": 0,
+      "ties": 4,
+      "losses": 50,
+      "raw_p": 0.00024993751562109475,
+      "holm_p": 0.002249437640589853
+    },
+    "blind": {
+      "runs": 63,
+      "mean_cost_diff": 0.38095238095238093,
+      "stratified_diff_ci95": [
+        -0.04761904761904761,
+        0.8095238095238095
+      ],
+      "wins": 5,
+      "ties": 46,
+      "losses": 12,
+      "raw_p": 0.15496125968507873,
+      "holm_p": 0.4648837790552362
+    },
+    "independent": {
+      "runs": 62,
+      "mean_cost_diff": -0.27419354838709675,
+      "stratified_diff_ci95": [
+        -0.7103174603174603,
+        0.19642857142857145
+      ],
+      "wins": 21,
+      "ties": 30,
+      "losses": 11,
+      "raw_p": 0.37665583604098973,
+      "holm_p": 0.7533116720819795
+    },
+    "greedy": {
+      "runs": 63,
+      "mean_cost_diff": 0.12698412698412698,
+      "stratified_diff_ci95": [
+        -0.31746031746031744,
+        0.5714285714285715
+      ],
+      "wins": 11,
+      "ties": 43,
+      "losses": 9,
+      "raw_p": 0.6838290427393152,
+      "holm_p": 0.7533116720819795
+    },
+    "exact": {
+      "runs": 46,
+      "mean_cost_diff": -0.9565217391304348,
+      "stratified_diff_ci95": [
+        -1.6296296296296295,
+        -0.611111111111111
+      ],
+      "wins": 23,
+      "ties": 17,
+      "losses": 6,
+      "raw_p": 0.03449137715571107,
+      "holm_p": 0.17245688577855536
+    },
+    "exact_partial": {
+      "runs": 62,
+      "mean_cost_diff": -0.8387096774193549,
+      "stratified_diff_ci95": [
+        -1.2976190476190477,
+        -0.34523809523809523
+      ],
+      "wins": 26,
+      "ties": 28,
+      "losses": 8,
+      "raw_p": 0.01699575106223444,
+      "holm_p": 0.10197450637340663
+    },
+    "ces_adaptive": {
+      "runs": 63,
+      "mean_cost_diff": -0.6666666666666666,
+      "stratified_diff_ci95": [
+        -0.9841269841269841,
+        -0.38095238095238093
+      ],
+      "wins": 16,
+      "ties": 47,
+      "losses": 0,
+      "raw_p": 0.00024993751562109475,
+      "holm_p": 0.002249437640589853
+    },
+    "ces_adaptive_exact": {
+      "runs": 62,
+      "mean_cost_diff": -1.3064516129032258,
+      "stratified_diff_ci95": [
+        -1.7123015873015872,
+        -0.8769345238095236
+      ],
+      "wins": 28,
+      "ties": 31,
+      "losses": 3,
+      "raw_p": 0.00024993751562109475,
+      "holm_p": 0.002249437640589853
+    },
+    "symbolic": {
+      "runs": 46,
+      "mean_cost_diff": -0.9565217391304348,
+      "stratified_diff_ci95": [
+        -1.6296296296296295,
+        -0.611111111111111
+      ],
+      "wins": 23,
+      "ties": 17,
+      "losses": 6,
+      "raw_p": 0.03449137715571107,
+      "holm_p": 0.17245688577855536
+    }
+  },
+  "per_profile": {
+    "joint-favored": {
+      "default": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -9.666666666666666,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "eager": {
+        "runs": 9,
+        "mean_cost": 26.88888888888889,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 17.22222222222222,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 9
+      },
+      "defer": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -9.666666666666666,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "blind": {
+        "runs": 9,
+        "mean_cost": 9.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.3333333333333333,
+        "wins_vs_ec2": 1,
+        "ties_vs_ec2": 7,
+        "losses_vs_ec2": 1
+      },
+      "independent": {
+        "runs": 9,
+        "mean_cost": 8.444444444444445,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1.2222222222222223,
+        "wins_vs_ec2": 5,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 1
+      },
+      "greedy": {
+        "runs": 9,
+        "mean_cost": 9.11111111111111,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.5555555555555556,
+        "wins_vs_ec2": 2,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 1
+      },
+      "ec2": {
+        "runs": 9,
+        "mean_cost": 9.666666666666666,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "exact": {
+        "runs": 9,
+        "mean_cost": 6.111111111111111,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -3.5555555555555554,
+        "wins_vs_ec2": 8,
+        "ties_vs_ec2": 1,
+        "losses_vs_ec2": 0
+      },
+      "exact_partial": {
+        "runs": 9,
+        "mean_cost": 6.111111111111111,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -3.5555555555555554,
+        "wins_vs_ec2": 8,
+        "ties_vs_ec2": 1,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive": {
+        "runs": 9,
+        "mean_cost": 8.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1.3333333333333333,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive_exact": {
+        "runs": 9,
+        "mean_cost": 6.111111111111111,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -3.5555555555555554,
+        "wins_vs_ec2": 8,
+        "ties_vs_ec2": 1,
+        "losses_vs_ec2": 0
+      },
+      "symbolic": {
+        "runs": 9,
+        "mean_cost": 6.111111111111111,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -3.5555555555555554,
+        "wins_vs_ec2": 8,
+        "ties_vs_ec2": 1,
+        "losses_vs_ec2": 0
+      }
+    },
+    "break-even": {
+      "default": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -9.222222222222221,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "eager": {
+        "runs": 9,
+        "mean_cost": 28.77777777777778,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 19.555555555555557,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 9
+      },
+      "defer": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -9.222222222222221,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "blind": {
+        "runs": 9,
+        "mean_cost": 9.11111111111111,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.1111111111111111,
+        "wins_vs_ec2": 1,
+        "ties_vs_ec2": 7,
+        "losses_vs_ec2": 1
+      },
+      "independent": {
+        "runs": 9,
+        "mean_cost": 8.444444444444445,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.7777777777777778,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "greedy": {
+        "runs": 9,
+        "mean_cost": 8.666666666666666,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.5555555555555556,
+        "wins_vs_ec2": 2,
+        "ties_vs_ec2": 7,
+        "losses_vs_ec2": 0
+      },
+      "ec2": {
+        "runs": 9,
+        "mean_cost": 9.222222222222221,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "exact": {
+        "runs": 9,
+        "mean_cost": 8.444444444444445,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.7777777777777778,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "exact_partial": {
+        "runs": 9,
+        "mean_cost": 8.444444444444445,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.7777777777777778,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive": {
+        "runs": 9,
+        "mean_cost": 7.888888888888889,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1.3333333333333333,
+        "wins_vs_ec2": 5,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive_exact": {
+        "runs": 9,
+        "mean_cost": 7.888888888888889,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1.3333333333333333,
+        "wins_vs_ec2": 5,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 0
+      },
+      "symbolic": {
+        "runs": 9,
+        "mean_cost": 8.444444444444445,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.7777777777777778,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      }
+    },
+    "independent-favored": {
+      "default": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -8.555555555555555,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "eager": {
+        "runs": 9,
+        "mean_cost": 32,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 23.444444444444443,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 9
+      },
+      "defer": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -8.555555555555555,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "blind": {
+        "runs": 9,
+        "mean_cost": 8.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.2222222222222222,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 2
+      },
+      "independent": {
+        "runs": 9,
+        "mean_cost": 7.555555555555555,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1,
+        "wins_vs_ec2": 5,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 1
+      },
+      "greedy": {
+        "runs": 9,
+        "mean_cost": 8.11111111111111,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.4444444444444444,
+        "wins_vs_ec2": 4,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 1
+      },
+      "ec2": {
+        "runs": 9,
+        "mean_cost": 8.555555555555555,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "exact": {
+        "runs": 9,
+        "mean_cost": 7.555555555555555,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1,
+        "wins_vs_ec2": 5,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 1
+      },
+      "exact_partial": {
+        "runs": 9,
+        "mean_cost": 7.555555555555555,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1,
+        "wins_vs_ec2": 5,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 1
+      },
+      "ces_adaptive": {
+        "runs": 9,
+        "mean_cost": 7.666666666666667,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.8888888888888888,
+        "wins_vs_ec2": 4,
+        "ties_vs_ec2": 5,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive_exact": {
+        "runs": 9,
+        "mean_cost": 7.555555555555555,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1,
+        "wins_vs_ec2": 5,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 1
+      },
+      "symbolic": {
+        "runs": 9,
+        "mean_cost": 7.555555555555555,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -1,
+        "wins_vs_ec2": 5,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 1
+      }
+    },
+    "competing-prereq": {
+      "default": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -12.777777777777779,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "eager": {
+        "runs": 9,
+        "mean_cost": 35.666666666666664,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 22.88888888888889,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 9
+      },
+      "defer": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -12.777777777777779,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "blind": {
+        "runs": 9,
+        "mean_cost": 12.88888888888889,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 0.1111111111111111,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 8,
+        "losses_vs_ec2": 1
+      },
+      "independent": {
+        "runs": 9,
+        "mean_cost": 12.222222222222221,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.5555555555555556,
+        "wins_vs_ec2": 4,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 1
+      },
+      "greedy": {
+        "runs": 9,
+        "mean_cost": 12,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.7777777777777778,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "ec2": {
+        "runs": 9,
+        "mean_cost": 12.777777777777779,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "exact": {
+        "runs": 9,
+        "mean_cost": 10.777777777777779,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -2,
+        "wins_vs_ec2": 6,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 0
+      },
+      "exact_partial": {
+        "runs": 9,
+        "mean_cost": 10.777777777777779,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -2,
+        "wins_vs_ec2": 6,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive": {
+        "runs": 9,
+        "mean_cost": 12,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -0.7777777777777778,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive_exact": {
+        "runs": 9,
+        "mean_cost": 10.777777777777779,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -2,
+        "wins_vs_ec2": 6,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 0
+      },
+      "symbolic": {
+        "runs": 9,
+        "mean_cost": 10.777777777777779,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -2,
+        "wins_vs_ec2": 6,
+        "ties_vs_ec2": 3,
+        "losses_vs_ec2": 0
+      }
+    },
+    "partial-missing": {
+      "default": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -5.555555555555555,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "eager": {
+        "runs": 9,
+        "mean_cost": 16.22222222222222,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": 10.666666666666666,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 9
+      },
+      "defer": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -5.555555555555555,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "blind": {
+        "runs": 9,
+        "mean_cost": 6.111111111111111,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": 0.5555555555555556,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 7,
+        "losses_vs_ec2": 2
+      },
+      "independent": {
+        "runs": 9,
+        "mean_cost": 4.333333333333333,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": -1.2222222222222223,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "greedy": {
+        "runs": 9,
+        "mean_cost": 6.111111111111111,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": 0.5555555555555556,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 7,
+        "losses_vs_ec2": 2
+      },
+      "ec2": {
+        "runs": 9,
+        "mean_cost": 5.555555555555555,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "exact": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -5.555555555555555,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "exact_partial": {
+        "runs": 9,
+        "mean_cost": 4.333333333333333,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": -1.2222222222222223,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive": {
+        "runs": 9,
+        "mean_cost": 5.222222222222222,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": -0.3333333333333333,
+        "wins_vs_ec2": 1,
+        "ties_vs_ec2": 8,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive_exact": {
+        "runs": 9,
+        "mean_cost": 4.333333333333333,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": -1.2222222222222223,
+        "wins_vs_ec2": 3,
+        "ties_vs_ec2": 6,
+        "losses_vs_ec2": 0
+      },
+      "symbolic": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -5.555555555555555,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      }
+    },
+    "true-budget-capped": {
+      "default": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -2.6666666666666665,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "eager": {
+        "runs": 9,
+        "mean_cost": 29,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 26.333333333333332,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 9
+      },
+      "defer": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -2.6666666666666665,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "blind": {
+        "runs": 9,
+        "mean_cost": 2.6666666666666665,
+        "coverage": 0.4444444444444444,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "independent": {
+        "runs": 9,
+        "mean_cost": 3.111111111111111,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": 0.4444444444444444,
+        "wins_vs_ec2": 1,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 4
+      },
+      "greedy": {
+        "runs": 9,
+        "mean_cost": 2.6666666666666665,
+        "coverage": 0.4444444444444444,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "ec2": {
+        "runs": 9,
+        "mean_cost": 2.6666666666666665,
+        "coverage": 0.4444444444444444,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "exact": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -2.6666666666666665,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "exact_partial": {
+        "runs": 9,
+        "mean_cost": 3,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": 0.3333333333333333,
+        "wins_vs_ec2": 1,
+        "ties_vs_ec2": 5,
+        "losses_vs_ec2": 3
+      },
+      "ces_adaptive": {
+        "runs": 9,
+        "mean_cost": 2.6666666666666665,
+        "coverage": 0.4444444444444444,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive_exact": {
+        "runs": 9,
+        "mean_cost": 3,
+        "coverage": 0.5,
+        "mean_diff_vs_ec2": 0.3333333333333333,
+        "wins_vs_ec2": 1,
+        "ties_vs_ec2": 5,
+        "losses_vs_ec2": 3
+      },
+      "symbolic": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -2.6666666666666665,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      }
+    },
+    "adaptive-early": {
+      "default": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": -7.666666666666667,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "eager": {
+        "runs": 9,
+        "mean_cost": 10.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 2.6666666666666665,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 5
+      },
+      "defer": {
+        "runs": 9,
+        "mean_cost": 0,
+        "coverage": 0.0,
+        "mean_diff_vs_ec2": -7.666666666666667,
+        "wins_vs_ec2": 9,
+        "ties_vs_ec2": 0,
+        "losses_vs_ec2": 0
+      },
+      "blind": {
+        "runs": 9,
+        "mean_cost": 10.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 2.6666666666666665,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 5
+      },
+      "independent": {
+        "runs": 9,
+        "mean_cost": 10.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 2.6666666666666665,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 5
+      },
+      "greedy": {
+        "runs": 9,
+        "mean_cost": 10.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 2.6666666666666665,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 5
+      },
+      "ec2": {
+        "runs": 9,
+        "mean_cost": 7.666666666666667,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "exact": {
+        "runs": 9,
+        "mean_cost": 10.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 2.6666666666666665,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 5
+      },
+      "exact_partial": {
+        "runs": 9,
+        "mean_cost": 10.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 2.6666666666666665,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 5
+      },
+      "ces_adaptive": {
+        "runs": 9,
+        "mean_cost": 7.666666666666667,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "ces_adaptive_exact": {
+        "runs": 9,
+        "mean_cost": 7.666666666666667,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 0,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 9,
+        "losses_vs_ec2": 0
+      },
+      "symbolic": {
+        "runs": 9,
+        "mean_cost": 10.333333333333334,
+        "coverage": 1.0,
+        "mean_diff_vs_ec2": 2.6666666666666665,
+        "wins_vs_ec2": 0,
+        "ties_vs_ec2": 4,
+        "losses_vs_ec2": 5
+      }
+    }
+  },
+  "prior_ablation": [
+    {
+      "true_prob": 0.85,
+      "regime": "calibrated",
+      "runs": 9,
+      "ec2_mean_cost": 7.333333333333333,
+      "ces_adaptive_exact_mean_cost": 7.333333333333333,
+      "safe_voi_mean_cost": 7.333333333333333,
+      "safe_voi_incorrect": 0
+    },
+    {
+      "true_prob": 0.5,
+      "regime": "mild_mismatch",
+      "runs": 9,
+      "ec2_mean_cost": 7.777777777777778,
+      "ces_adaptive_exact_mean_cost": 7.777777777777778,
+      "safe_voi_mean_cost": 7.777777777777778,
+      "safe_voi_incorrect": 0
+    },
+    {
+      "true_prob": 0.15,
+      "regime": "distribution_shift",
+      "runs": 9,
+      "ec2_mean_cost": 6,
+      "ces_adaptive_exact_mean_cost": 6,
+      "safe_voi_mean_cost": 6,
+      "safe_voi_incorrect": 0
+    }
+  ]
+}

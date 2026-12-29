@@ -1,0 +1,64 @@
+[
+  {
+    "schema_id": "fintech/v1",
+    "domain": "fintech",
+    "version": 1,
+    "semantic_contract_id": "fintech/settlement@1",
+    "definition": {
+      "type": "object",
+      "required": ["gross_settled"],
+      "additionalProperties": false,
+      "properties": {
+        "gross_settled": {"type": "integer", "minimum": 0}
+      }
+    },
+    "operations": {
+      "settle": {
+        "type": "object",
+        "required": ["gross"],
+        "additionalProperties": false,
+        "properties": {
+          "gross": {"type": "integer", "minimum": 1, "maximum": 100000}
+        }
+      }
+    }
+  },
+  {
+    "schema_id": "fintech/v2",
+    "domain": "fintech",
+    "version": 2,
+    "semantic_contract_id": "fintech/settlement@1",
+    "definition": {
+      "type": "object",
+      "required": ["merchant_net", "platform_fee", "tax_withheld", "reserve_balance"],
+      "additionalProperties": false,
+      "properties": {
+        "merchant_net": {"type": "integer", "minimum": 0},
+        "platform_fee": {"type": "integer", "minimum": 0},
+        "tax_withheld": {"type": "integer", "minimum": 0},
+        "reserve_balance": {"type": "integer", "minimum": 0}
+      }
+    },
+    "operations": {
+      "settle": {
+        "type": "object",
+        "required": ["merchant_net", "platform_fee", "tax_withheld", "settled"],
+        "additionalProperties": false,
+        "properties": {
+          "merchant_net": {"type": "integer", "minimum": 0, "maximum": 100000},
+          "platform_fee": {"type": "integer", "minimum": 0, "maximum": 100000},
+          "tax_withheld": {"type": "integer", "minimum": 0, "maximum": 100000},
+          "settled": {"type": "integer", "enum": [0, 1]}
+        }
+      },
+      "reserve_topup": {
+        "type": "object",
+        "required": ["amount"],
+        "additionalProperties": false,
+        "properties": {
+          "amount": {"type": "integer", "minimum": 1, "maximum": 100000}
+        }
+      }
+    }
+  }
+]

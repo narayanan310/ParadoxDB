@@ -1,0 +1,13 @@
+{
+  "name": "paradoxdb-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "rm -rf .test-build && tsc --ignoreConfig --target ES2022 --module ESNext --moduleResolution Bundler --strict --outDir .test-build src/api.ts src/logic.ts && printf '{\"type\":\"module\"}' > .test-build/package.json && node --test tests/workbench.test.mjs && rm -rf .test-build"
+  },
+  "dependencies": {"react":"19.2.8","react-dom":"19.2.8"},
+  "devDependencies": {"@types/react":"19.2.18","@types/react-dom":"19.2.7","typescript":"6.0.3","vite":"8.2.2"}
+}

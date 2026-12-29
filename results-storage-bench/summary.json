@@ -1,0 +1,104 @@
+{
+  "scales": [
+    100,
+    500,
+    1000,
+    2500,
+    5000
+  ],
+  "repeats": 5,
+  "backends": [
+    {
+      "backend": "sqlite_wal_pooled",
+      "status": "measured",
+      "cases": [
+        {
+          "decisions": 100,
+          "dependency_rows": 300,
+          "write_docs_per_sec": 18465.1,
+          "indexed_lookup_ms_median": 0.127,
+          "full_scan_ms_median": 0.461,
+          "speedup_x": 3.63
+        },
+        {
+          "decisions": 500,
+          "dependency_rows": 1500,
+          "write_docs_per_sec": 20372.7,
+          "indexed_lookup_ms_median": 0.642,
+          "full_scan_ms_median": 2.754,
+          "speedup_x": 4.29
+        },
+        {
+          "decisions": 1000,
+          "dependency_rows": 3000,
+          "write_docs_per_sec": 19793.8,
+          "indexed_lookup_ms_median": 1.365,
+          "full_scan_ms_median": 7.2,
+          "speedup_x": 5.27
+        },
+        {
+          "decisions": 2500,
+          "dependency_rows": 7500,
+          "write_docs_per_sec": 18567.0,
+          "indexed_lookup_ms_median": 3.731,
+          "full_scan_ms_median": 20.093,
+          "speedup_x": 5.39
+        },
+        {
+          "decisions": 5000,
+          "dependency_rows": 15000,
+          "write_docs_per_sec": 17467.8,
+          "indexed_lookup_ms_median": 7.685,
+          "full_scan_ms_median": 45.218,
+          "speedup_x": 5.88
+        }
+      ]
+    },
+    {
+      "backend": "mongodb",
+      "status": "measured",
+      "cases": [
+        {
+          "decisions": 100,
+          "dependency_rows": 300,
+          "write_docs_per_sec": 4234.1,
+          "indexed_lookup_ms_median": 0.716,
+          "full_scan_ms_median": 1.421,
+          "speedup_x": 1.99
+        },
+        {
+          "decisions": 500,
+          "dependency_rows": 1500,
+          "write_docs_per_sec": 4538.7,
+          "indexed_lookup_ms_median": 1.885,
+          "full_scan_ms_median": 4.65,
+          "speedup_x": 2.47
+        },
+        {
+          "decisions": 1000,
+          "dependency_rows": 3000,
+          "write_docs_per_sec": 4466.9,
+          "indexed_lookup_ms_median": 2.389,
+          "full_scan_ms_median": 6.622,
+          "speedup_x": 2.77
+        },
+        {
+          "decisions": 2500,
+          "dependency_rows": 7500,
+          "write_docs_per_sec": 4349.8,
+          "indexed_lookup_ms_median": 5.019,
+          "full_scan_ms_median": 18.888,
+          "speedup_x": 3.76
+        },
+        {
+          "decisions": 5000,
+          "dependency_rows": 15000,
+          "write_docs_per_sec": 4201.3,
+          "indexed_lookup_ms_median": 17.946,
+          "full_scan_ms_median": 51.517,
+          "speedup_x": 2.87
+        }
+      ]
+    }
+  ]
+}

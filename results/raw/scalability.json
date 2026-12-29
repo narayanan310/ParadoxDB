@@ -1,0 +1,91 @@
+{
+  "engine": "finite",
+  "repeats": 3,
+  "timeout_ms": 1000,
+  "cases": [
+    {
+      "events": 16,
+      "latent_variables": 0,
+      "compile_ms_median": 0.039334,
+      "certification_ms_median": 0.046542,
+      "statuses": [
+        "CERTIFIED_TRUE",
+        "CERTIFIED_TRUE",
+        "CERTIFIED_TRUE"
+      ],
+      "peak_python_bytes": 9261
+    },
+    {
+      "events": 64,
+      "latent_variables": 4,
+      "compile_ms_median": 0.130791,
+      "certification_ms_median": 1.231875,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 19269
+    },
+    {
+      "events": 256,
+      "latent_variables": 4,
+      "compile_ms_median": 0.486791,
+      "certification_ms_median": 4.328917,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 55496
+    },
+    {
+      "events": 1024,
+      "latent_variables": 4,
+      "compile_ms_median": 1.865459,
+      "certification_ms_median": 16.765083,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 222408
+    },
+    {
+      "events": 1024,
+      "latent_variables": 8,
+      "compile_ms_median": 1.929708,
+      "certification_ms_median": 47.647334,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 225944
+    },
+    {
+      "events": 1024,
+      "latent_variables": 12,
+      "compile_ms_median": 1.9345,
+      "certification_ms_median": 172.053667,
+      "statuses": [
+        "AMBIGUOUS",
+        "AMBIGUOUS",
+        "AMBIGUOUS"
+      ],
+      "peak_python_bytes": 229450
+    },
+    {
+      "events": 1024,
+      "latent_variables": 16,
+      "compile_ms_median": 1.941375,
+      "certification_ms_median": 0.001209,
+      "statuses": [
+        "UNKNOWN",
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "peak_python_bytes": 232574
+    }
+  ]
+}

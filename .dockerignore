@@ -1,0 +1,10 @@
+.venv*
+.paradox
+.git
+**/__pycache__
+**/node_modules
+**/dist
+.pytest_cache
+.hypothesis
+.DS_Store
+*.zip

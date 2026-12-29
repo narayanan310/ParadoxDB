@@ -1,0 +1,80 @@
+{
+  "contract_id": "fintech/settlement@1",
+  "domain": "fintech",
+  "version": 1,
+  "initial": {
+    "merchant_net": 1200,
+    "platform_fee": 150,
+    "tax_withheld": 100,
+    "reserve_balance": 400
+  },
+  "derived": {
+    "gross_settled": ["+", ["+", "merchant_net", "platform_fee"], "tax_withheld"],
+    "reserve_coverage": ["-", "reserve_balance", "tax_withheld"]
+  },
+  "invariants": [
+    [">=", "merchant_net", 0],
+    [">=", "platform_fee", 0],
+    [">=", "tax_withheld", 0],
+    [">=", "reserve_balance", 0]
+  ],
+  "rules": [
+    {
+      "schema_version": 1,
+      "operation": "settle",
+      "mapping": "Split a legacy lumped gross settlement by merchant tier: 0=standard (10% fee, 5% tax), 1=enterprise (5% fee, 0% tax), 2=international (15% fee, 10% tax).",
+      "payload": {"gross": {"min": 1, "max": 100000}},
+      "variables": {"tier": [0, 1, 2]},
+      "deltas": {
+        "merchant_net": [
+          "if", ["==", "tier", 0],
+          ["-", ["-", "gross", ["floor_div", "gross", 10]], ["floor_div", "gross", 20]],
+          ["if", ["==", "tier", 1],
+            ["-", "gross", ["floor_div", "gross", 20]],
+            ["-", ["-", "gross", ["ceil_div", ["*", "gross", 3], 20]], ["floor_div", "gross", 10]]
+          ]
+        ],
+        "platform_fee": [
+          "if", ["==", "tier", 0],
+          ["floor_div", "gross", 10],
+          ["if", ["==", "tier", 1],
+            ["floor_div", "gross", 20],
+            ["ceil_div", ["*", "gross", 3], 20]
+          ]
+        ],
+        "tax_withheld": [
+          "if", ["==", "tier", 0],
+          ["floor_div", "gross", 20],
+          ["if", ["==", "tier", 1], 0, ["floor_div", "gross", 10]]
+        ]
+      }
+    },
+    {
+      "schema_version": 2,
+      "operation": "settle",
+      "mapping": "Apply explicit settlement split recorded by V2 payment gateway clients.",
+      "payload": {
+        "merchant_net": {"min": 0, "max": 100000},
+        "platform_fee": {"min": 0, "max": 100000},
+        "tax_withheld": {"min": 0, "max": 100000},
+        "settled": {"values": [0, 1]}
+      },
+      "variables": {},
+      "deltas": {
+        "merchant_net": ["if", ["==", "settled", 1], "merchant_net", 0],
+        "platform_fee": ["if", ["==", "settled", 1], "platform_fee", 0],
+        "tax_withheld": ["if", ["==", "settled", 1], "tax_withheld", 0]
+      }
+    },
+    {
+      "schema_version": 2,
+      "operation": "reserve_topup",
+      "mapping": "Increase settlement reserve balance directly.",
+      "payload": {"amount": {"min": 1, "max": 100000}},
+      "variables": {},
+      "deltas": {
+        "reserve_balance": "amount"
+      }
+    }
+  ]
+}
